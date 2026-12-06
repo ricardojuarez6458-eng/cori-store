@@ -1,0 +1,66 @@
+CORI STORE: CÓMO CONECTAR SUPABASE Y PUBLICAR
+==============================================
+
+Necesitas una computadora para los pasos 4 y 5. Lo demás se puede hacer desde el navegador.
+Las contraseñas y claves nunca se mandan por chat: solo van en Supabase y en config.js.
+
+Qué hay aquí:
+   sitio/      la página. Esta es la ÚNICA carpeta que se sube a Netlify.
+   supabase/   los dos archivos SQL. No se suben a Netlify (el segundo lleva sus correos).
+
+
+1. CREAR LA BASE DE DATOS
+   - En Supabase abre tu proyecto > SQL Editor > New query.
+   - Abre el archivo supabase/01-base-de-datos.sql, copia TODO, pégalo y presiona Run.
+   - Debe decir "Success". Si lo corres otra vez no pasa nada: no borra datos.
+   - Esto crea los 10 colores con 5 piezas cada uno, el código CORI330 y las fotos de muestra.
+
+
+2. CREAR LAS CUENTAS DEL PANEL
+   - Authentication > Users > Add user > Create new user.
+   - Escribe correo y contraseña y marca "Auto Confirm User".
+   - Hazlo para tu mamá y para ti. Cada quien elige su contraseña.
+   - Recomendado: Authentication > Sign In / Providers > Email > apaga
+     "Allow new users to sign up", para que nadie más pueda crear cuentas.
+
+
+3. DARLES ACCESO AL PANEL
+   - SQL Editor > New query.
+   - Abre supabase/02-administradoras.sql, cámbiale los dos correos por los de las cuentas
+     del paso 2, pégalo y presiona Run.
+   - Al final debe mostrar esos correos. Una cuenta que no esté ahí no entra al panel.
+
+
+4. CONECTAR LA PÁGINA
+   - En Supabase usa el botón "Connect" (arriba) o Settings > API Keys.
+   - Copia la Project URL (https://algo.supabase.co) y la clave Publishable (sb_publishable_...).
+   - Abre sitio/config.js con el Bloc de notas (Windows) o TextEdit (Mac) y pega cada una
+     entre las comillas que ya están. Guarda.
+   - NUNCA pongas la clave secret (sb_secret_...) ni la contraseña de la base de datos.
+     Si lo haces por error, la página lo detecta y no arranca.
+
+
+5. PUBLICAR EN NETLIFY (mismo link de siempre)
+   - En Netlify abre el sitio cori-store > Deploys.
+   - Arrastra la carpeta "sitio" (la que tiene index.html, config.js y fotos)
+     al recuadro "Drag and drop your site output folder here".
+   - En un minuto https://cori-store.netlify.app ya usa la versión con base de datos.
+
+
+6. PROBAR Y DEJAR LISTO
+   - Entra a https://cori-store.netlify.app/#admin con la cuenta de tu mamá.
+   - Más > Editar página: llena WhatsApp, banco, titular y CLABE. Sin esto el cliente
+     no ve a dónde transferir.
+   - Si ya vendieron piezas, corrige el inventario en Más > Inventario > Hacer ajuste.
+   - Haz un apartado de prueba desde el celular y luego cancélalo en Pedidos.
+
+
+BUENO SABER
+   - Lo que hayan probado en el prototipo se quedó en ese navegador; la tienda real
+     empieza limpia.
+   - El panel pide contraseña cada vez que abres una pestaña nueva. "Salir del panel" está en Más.
+   - Plan gratis de Supabase: si el proyecto pasa una semana casi sin visitas, se pausa.
+     Te llega un correo; se reactiva en el panel de Supabase con "Resume project"
+     y no se pierde nada.
+   - Para cambiar algo de la página después, edita sitio/index.html y vuelve a arrastrar
+     la carpeta "sitio" (paso 5). config.js no se vuelve a tocar.

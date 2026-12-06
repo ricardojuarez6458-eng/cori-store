@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cori Store</title>
+<meta name="description" content="Aparta tus termos y paga por transferencia.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Unbounded:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: amable y rápido, pensado para abrirse desde un link de WhatsApp en el celular
+   IDEA: un muro de termos, cada color como una muestra de pintura
+   PICTURE: el muro mismo; cada mosaico es el termo en su color sobre un tinte de ese color
+   COLOUR and TYPE: fondo blanco, tinta y botones índigo profundo, frambuesa para precios y avisos; Unbounded para nombres, Figtree para texto
+   LAYOUT: una columna en celular, el muro crece a 3-5 columnas; el panel es una app con barra inferior */
+:root{--bg:#ffffff;--ink:#191d33;--muted:#5b6078;--line:#e2e4ee;--soft:#f3f4f9;--brand:#2b3196;--on-brand:#ffffff;--accent:#c92a62;--good:#17784b;--warn:#8f5300;--bad:#b42318;--goodbg:#e4f4ea;--warnbg:#fdf0d9;--badbg:#fde8e6;--shadow:0 12px 32px rgba(25,29,51,.16);--tile:#ffffff;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#12141d;--ink:#eceef7;--muted:#a3a8bf;--line:#2a2e3e;--soft:#1c1f2b;--brand:#a7adff;--on-brand:#12141d;--accent:#ff7ea8;--good:#62d49d;--warn:#f3b552;--bad:#ff8b80;--goodbg:#163326;--warnbg:#3a2c12;--badbg:#3d1c1a;--shadow:0 12px 32px rgba(0,0,0,.55);--tile:#d5d8e3;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#12141d;--ink:#eceef7;--muted:#a3a8bf;--line:#2a2e3e;--soft:#1c1f2b;--brand:#a7adff;--on-brand:#12141d;--accent:#ff7ea8;--good:#62d49d;--warn:#f3b552;--bad:#ff8b80;--goodbg:#163326;--warnbg:#3a2c12;--badbg:#3d1c1a;--shadow:0 12px 32px rgba(0,0,0,.55);--tile:#d5d8e3;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;overflow-x:clip}
+body.lock{overflow:hidden}
+h1,h2,.folio,.brand,.sum b,.kpi .v{font-family:'Unbounded','Figtree',system-ui,sans-serif;font-weight:600;letter-spacing:-.01em}
+h1,h2,h3{margin:0;line-height:1.08;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--brand)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1160px;margin:0 auto;padding:0 max(4vw,16px)}
+.muted{color:var(--muted)}
+.lead{font-size:17px;color:var(--muted);margin:8px 0 18px;max-width:60ch}
+.hint{color:var(--muted);font-size:14px;margin:6px 0 0}
+.err{color:var(--bad);font-weight:600;margin:10px 0 0}
+.err:empty{display:none}
+.empty{color:var(--muted);padding:16px 0}
+.h2{font-size:18px;margin:28px 0 10px}
+
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:62px}
+.brand{font-size:18px;text-decoration:none;color:var(--ink);display:flex;align-items:baseline;gap:8px}
+.brand small{font:600 13px/1 'Figtree',sans-serif;color:var(--muted)}
+.tools{display:flex;gap:8px;align-items:center}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;color:var(--ink);white-space:nowrap}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.btn.ghost{border-color:var(--line)}
+.btn.danger{border-color:var(--bad);color:var(--bad)}
+.btn.wide{width:100%}
+.btn.grow{flex:1}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.link{background:none;border:0;padding:0;color:var(--brand);font-weight:700;text-decoration:underline;cursor:pointer}
+
+.field{display:block;width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);font-size:16px}
+.field:focus{border-color:var(--brand);outline:none}
+textarea.field{resize:vertical}
+.field.color{padding:4px;height:50px;cursor:pointer}
+.lbl{display:block;font-weight:700;font-size:15px;margin:16px 0 6px}
+.col{display:flex;flex-direction:column}
+.col>.btn.wide{margin-top:18px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+.fs{border:0;padding:0;margin:0}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.seg label{flex:1;position:relative}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:flex;min-height:46px;align-items:center;justify-content:center;font-weight:600;font-size:15px;cursor:pointer;padding:4px 8px;text-align:center;line-height:1.2}
+.seg label+label span{border-left:1.5px solid var(--line)}
+.seg input:checked+span{background:var(--ink);color:var(--bg)}
+.seg input:focus-visible+span{outline:3px solid var(--accent);outline-offset:-3px}
+.switch{display:flex;align-items:center;gap:12px;min-height:46px;margin-top:14px;font-weight:600;cursor:pointer}
+.switch input{appearance:none;-webkit-appearance:none;flex:none;width:46px;height:28px;border-radius:14px;background:var(--line);position:relative;cursor:pointer;margin:0;transition:background .15s}
+.switch input::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .15s}
+.switch input:checked{background:var(--good)}
+.switch input:checked::after{left:21px}
+.acts .switch{margin:0}
+
+.note{border-radius:14px;padding:12px 14px;background:var(--soft);font-size:15px;margin:12px 0}
+.note p{margin:0 0 10px}
+.note.good{background:var(--goodbg)}
+.note.warn{background:var(--warnbg)}
+.note.bad{background:var(--badbg)}
+
+.hero{padding:clamp(26px,5vw,52px) 0 10px}
+.hero h1{font-size:clamp(36px,7.4vw,52px)}
+.hero-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.hero .tagline{font-size:17px;color:var(--muted);max-width:44ch;margin:12px 0 20px}
+.promo{display:flex;gap:8px;max-width:460px}
+.promo .field{flex:1}
+.promo-on{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:560px;flex-wrap:wrap;margin:0}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:16px 0 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips.sub{padding-top:8px}
+.chip{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:transparent;font-weight:600;font-size:15px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(210px,44%),1fr));gap:20px 14px;padding:18px 0 8px}
+.tile{display:block;align-self:start;text-align:left;background:none;border:0;padding:0;cursor:pointer;border-radius:22px}
+.fc{position:relative;display:grid;place-items:center;aspect-ratio:4/5;border-radius:22px;overflow:hidden;background:var(--soft);background:color-mix(in srgb,var(--c) 30%,var(--tile))}
+.fc svg{height:82%;width:auto;transition:transform .25s ease}
+.fc img,.hero-tile img,.vt img,.vprev img{width:100%;height:100%;object-fit:cover}
+.tile:hover .fc svg{transform:translateY(-4px)}
+.stock{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:15px;font-weight:700;padding:8px 16px;border-radius:999px;background:var(--ink);color:var(--bg)}
+.av{display:block;font-size:14px;font-weight:600;color:var(--good);margin-top:2px}
+.av.low{color:var(--warn)}
+.av.none{color:var(--muted)}
+.tile.out .fc>svg,.tile.out .fc>img{opacity:.45;filter:grayscale(.7)}
+.nm{display:block;font-weight:700;font-size:17px;margin-top:10px}
+.pr{display:block;color:var(--muted);font-size:15px}
+.pr b,.vprice b{color:var(--accent)}
+s{color:var(--muted);font-weight:400}
+.foot{margin-top:34px;padding:22px 0 140px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+.foot a{font-weight:700}
+.cartbar{position:fixed;left:0;right:0;bottom:0;z-index:25;padding:12px max(4vw,16px) calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);box-shadow:var(--shadow);display:flex;justify-content:center}
+.cartbar .btn{width:min(560px,100%);justify-content:space-between;min-height:52px;font-size:16px}
+
+.scrim{position:fixed;inset:0;z-index:40;background:rgba(10,12,24,.5)}
+.sheet{position:fixed;z-index:41;left:0;right:0;bottom:0;max-height:92vh;overflow:auto;overscroll-behavior:contain;background:var(--bg);border-radius:24px 24px 0 0;padding:0 20px calc(26px + env(safe-area-inset-bottom));box-shadow:var(--shadow);animation:up .22s ease-out}
+.sheet:focus{outline:none}
+@keyframes up{from{transform:translateY(28px);opacity:0}}
+@media (min-width:700px){.sheet{left:50%;right:auto;bottom:auto;top:50%;transform:translate(-50%,-50%);width:min(560px,92vw);max-height:88vh;border-radius:24px;animation:none}}
+.sheet>header{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0 10px}
+.sheet>header h2{font-size:20px}
+.x{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--soft);font-size:24px;line-height:1;cursor:pointer}
+.hero-tile{display:grid;place-items:center;width:min(100%,calc(min(50vh,440px) * .8));aspect-ratio:4/5;margin:0 auto;border-radius:22px;overflow:hidden;background:var(--soft);background:color-mix(in srgb,var(--c) 30%,var(--tile))}
+.hero-tile svg{height:86%;width:auto}
+.sibs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px 0 10px}
+.dot{width:44px;height:44px;border-radius:50%;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}
+.dot::before{content:'';width:30px;height:30px;border-radius:50%;background:var(--c);background:linear-gradient(180deg,var(--c) 30%,var(--c2,var(--c)) 75%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.dot.on{box-shadow:inset 0 0 0 2.5px var(--ink)}
+.vname{font-family:'Unbounded',sans-serif;font-weight:600;font-size:24px}
+.vprice{font-size:18px;margin:6px 0}
+.addrow{display:flex;gap:12px;align-items:center;margin-top:18px;flex-wrap:wrap}
+.step{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:999px;flex:none}
+.step button{width:44px;height:44px;border:0;background:transparent;font-size:22px;line-height:1;cursor:pointer;border-radius:50%}
+.step button:disabled{opacity:.3;cursor:not-allowed}
+.step output{min-width:26px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.lines{list-style:none;margin:0;padding:0}
+.lines li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ln,.pn{flex:1;display:flex;flex-direction:column;line-height:1.3}
+.ln small,.pn small{color:var(--muted);font-size:14px}
+.sw{flex:none;width:28px;height:28px;border-radius:50%;background:var(--c);background:linear-gradient(180deg,var(--c) 30%,var(--c2,var(--c)) 75%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.sum{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:17px;margin:16px 0}
+.sum b{font-size:22px;white-space:nowrap}
+
+.narrow{max-width:620px;margin:0 auto;padding:26px max(4vw,16px) 70px}
+.folio-h{font-size:clamp(30px,7vw,44px);margin-bottom:12px}
+.steps{list-style:none;padding:0;margin:26px 0 0 16px;counter-reset:s}
+.steps>li{counter-increment:s;position:relative;padding:0 0 26px 32px;border-left:2px solid var(--line)}
+.steps>li:last-child{border-color:transparent}
+.steps>li::before{content:counter(s);position:absolute;left:-17px;top:-3px;width:32px;height:32px;border-radius:50%;background:var(--brand);color:var(--on-brand);display:grid;place-items:center;font-weight:700}
+.steps h3{font-size:18px;font-weight:700;margin:0 0 6px}
+.steps p{margin:0 0 10px}
+.bank{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;margin:8px 0;align-items:baseline}
+.bank dt{color:var(--muted)}
+.bank .acct{word-spacing:.15em}
+.bank dd{margin:0;font-weight:700;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.ok{color:var(--good);font-weight:700}
+
+.adm{max-width:760px;margin:0 auto;padding:20px max(4vw,16px) 120px}
+.adm h1{font-size:clamp(28px,6.4vw,40px);margin:6px 0 8px}
+.bell{position:relative;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:transparent;cursor:pointer;display:grid;place-items:center}
+.bell b{position:absolute;top:-5px;right:-5px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--accent);color:#fff;font-size:13px;display:grid;place-items:center}
+.bell.on{border-color:var(--accent);color:var(--accent)}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.nav button{min-height:62px;border:0;background:transparent;font-size:13px;font-weight:700;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;padding:0 2px;line-height:1.1;text-align:center}
+.nav button[aria-current=page]{color:var(--brand)}
+.nav svg,.bell svg,.review svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1.5px solid var(--ink);margin:18px 0 6px}
+.kpi{display:flex;flex-direction:column;gap:2px;padding:14px 0;border-bottom:1px solid var(--line)}
+.kpi:nth-child(odd){padding-right:14px;border-right:1px solid var(--line)}
+.kpi:nth-child(even){padding-left:14px}
+.kpi .l{font-size:14px;color:var(--muted)}
+.kpi .v{font-size:clamp(20px,5.4vw,28px);white-space:nowrap}
+.kpi .s{font-size:13px;color:var(--muted)}
+.bars{list-style:none;padding:0;margin:0}
+.bars li{display:grid;grid-template-columns:28px minmax(0,1.3fr) minmax(56px,1fr) auto;gap:10px;align-items:center;padding:6px 0;line-height:1.25}
+.track{height:14px;border-radius:7px;background:var(--soft);overflow:hidden}
+.track span{display:block;height:100%;background:var(--c);background:linear-gradient(90deg,var(--c),var(--c2,var(--c)));border-radius:7px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)}
+.bq{font-size:14px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.review{background:var(--warnbg);border-radius:18px;padding:16px;margin:16px 0}
+.review>.h2{margin:0 0 4px;display:flex;align-items:center;gap:8px}
+.review>p{margin:0}
+.order{border-top:1px solid var(--line);padding:16px 0}
+.review .order{border-color:rgba(143,83,0,.25)}
+.oh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.folio{font-size:17px}
+.ot{font-weight:700;font-size:17px;white-space:nowrap}
+.order p,.debt p{margin:4px 0}
+.onote{font-style:italic}
+.od{font-size:14px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--soft);white-space:nowrap}
+.tag.good{background:var(--goodbg);color:var(--good)}
+.tag.warn{background:var(--warnbg);color:var(--warn)}
+.tag.bad{background:var(--badbg);color:var(--bad)}
+.review .tag.warn{background:var(--bg)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.acts .btn{padding:0 15px}
+.hist{margin-top:28px;border-top:1.5px solid var(--ink)}
+.hist summary{cursor:pointer;font-weight:700;min-height:50px;display:flex;align-items:center}
+.debt{border-top:1px solid var(--line);padding:16px 0}
+.dn{font-size:17px}
+.dl{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:6px 0;font-size:15px}
+.dl-r{display:flex;align-items:center;gap:12px}
+.menu{list-style:none;padding:0;margin:14px 0 0;border-top:1.5px solid var(--ink)}
+.menu button{width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:14px 0;display:flex;flex-direction:column;gap:2px;cursor:pointer;min-height:64px}
+.menu b{font-size:17px}
+.menu span{color:var(--muted);font-size:14px}
+.gapt{margin-top:26px}
+.demo{margin-top:30px;padding:16px;border-radius:18px;background:var(--soft)}
+.demo .h2{margin-top:0}
+.demo p{margin:0}
+.back{background:none;border:0;color:var(--brand);font-weight:700;min-height:44px;padding:0;cursor:pointer}
+.pick{list-style:none;margin:0;padding:0}
+.pick li{display:flex;align-items:center;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}
+.prod{border-top:1.5px solid var(--ink);padding-top:14px;margin-top:14px}
+.prod .h2{margin:0}
+.prod p{margin:4px 0 0}
+.vlist{list-style:none;padding:0;margin:10px 0 14px}
+.vlist li{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.vt{flex:none;width:52px;height:60px;border-radius:12px;display:grid;place-items:center;overflow:hidden;background:var(--soft);background:color-mix(in srgb,var(--c) 30%,var(--tile))}
+.vt svg{height:84%;width:auto}
+.vprev{width:140px;height:170px;border-radius:18px;margin:0 auto 4px;display:grid;place-items:center;overflow:hidden;background:var(--soft);background:color-mix(in srgb,var(--c) 30%,var(--tile))}
+.vprev svg{height:86%;width:auto}
+.cats{margin-top:30px;border-top:1.5px solid var(--ink)}
+.catlist{padding-left:20px;margin:8px 0}
+.catlist ul{padding-left:20px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row .field{flex:1 1 170px;width:auto}
+.scroll{overflow-x:auto}
+.inv{width:100%;border-collapse:collapse;font-size:15px}
+.inv th,.inv td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}
+.inv th{font-size:13px;color:var(--muted);font-weight:700;vertical-align:bottom}
+.inv .n{text-align:right;font-variant-numeric:tabular-nums}
+.inv .cn{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.inv tfoot td{font-weight:700;border-bottom:0}
+.mv{list-style:none;padding:0;margin:0}
+.mv li{display:grid;grid-template-columns:5em minmax(0,1fr) 3em;gap:2px 10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.mv b{text-align:right}
+.mv .muted{grid-column:2/4;font-size:14px}
+.neg{color:var(--bad)}
+.codes{list-style:none;padding:0;margin:0}
+.codes li{border-top:1px solid var(--line);padding:14px 0}
+.codes p{margin:4px 0}
+.login{padding-top:10vh}
+.login h1{font-size:clamp(32px,7vw,44px)}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:60;max-width:min(92vw,460px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:700;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+.wait{opacity:.6;pointer-events:none}
+.boot{padding-top:18vh;text-align:center}
+.tdots{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 2px;align-items:center}
+.tdots .sw{width:16px;height:16px}
+.tdots small{font-size:13px;color:var(--muted)}
+.ph{display:grid;place-items:center;width:100%;height:100%;background:var(--c);background:linear-gradient(160deg,var(--c),var(--c2,var(--c)))}
+.ph span{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.88);color:#191d33}
+.chip-l{flex:none;align-self:center;font-size:14px;font-weight:700;color:var(--muted);padding-right:2px}
+.search{max-width:460px;margin-top:12px}
+.center{text-align:center}
+.specs{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:10px 0}
+.specs dt{color:var(--muted)}
+.specs dd{margin:0;font-weight:700}
+.tree,.tree ul{list-style:none;padding:0;margin:0}
+.tree{margin-top:16px;border-top:1.5px solid var(--ink)}
+.tree ul{padding-left:16px;margin-left:8px;border-left:2px solid var(--line)}
+.node{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.h3{font-family:'Unbounded',sans-serif;font-weight:600;font-size:16px;margin:26px 0 0}
+.attr{border:1.5px solid var(--line);border-radius:14px;padding:2px 12px 12px;margin-top:12px}
+.attr .btn{margin-top:10px}
+#cf-attrs+.btn,.btn.gap{margin-top:12px}
+.subs{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.newcat{margin-top:8px}
+.checks{border-top:1px solid var(--line)}
+.check{display:flex;align-items:center;gap:12px;min-height:58px;padding:6px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.check input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--brand)}
+.check.all{border:0;min-height:46px;font-weight:700}
+.inv tr.grp th{background:var(--soft);color:var(--ink);font-size:14px}
+.cprod{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+.cprod .check{flex:1;border:0}
+.cprod .cprice{flex:none;width:110px}
+.cprod .cprice:disabled{opacity:.4}
+.rules{list-style:none;padding:0;margin:8px 0}
+.rules li{display:flex;justify-content:space-between;gap:12px;padding:4px 0;font-size:15px}
+.vprice+.promo,.vprice+.promo-on{margin:4px 0 8px}
+@media (max-width:600px){
+.inv thead{display:none}
+.inv tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.inv td,.inv th{border:0;padding:0}
+.inv td.n{text-align:left;font-size:17px}
+.inv td:first-child{grid-column:1/-1}
+.inv td[data-l]::before{content:attr(data-l);display:block;font-size:13px;font-weight:600;color:var(--muted)}
+.inv tr.grp{display:block;padding:0;border:0;margin-top:14px}
+.inv tr.grp th{display:block;padding:8px 10px;border-radius:10px}
+.inv tfoot tr{border-top:1.5px solid var(--ink);border-bottom:0}
+}
+@media (max-width:420px){.two{grid-template-columns:minmax(0,1fr)}.bars li{grid-template-columns:24px minmax(0,1.3fr) minmax(48px,1fr) auto;gap:8px}.sheet{padding-left:16px;padding-right:16px}}
+@media (prefers-reduced-motion:reduce){.sheet{animation:none}.fc svg{transition:none}.tile:hover .fc svg{transform:none}}
+</style>
+</head>
+<body>
+<div id="app"><p style="padding:24px">Cargando la tienda…</p></div>
+<div id="sheet-root"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>window.addEventListener('error', e => { if (/config\.js/.test(e.filename || '')) window.CORI_CONFIG_ERROR = e.message; });</script>
+<script src="config.js"></script>
+<script>
+{
+const KEY = 'cori-store-prototipo-v1', HOUR = 36e5, DAY = 24 * HOUR;
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const fmt = new Intl.NumberFormat('es-MX', {style:'currency', currency:'MXN', minimumFractionDigits:0, maximumFractionDigits:0});
+const money = n => fmt.format(n || 0);
+const uid = () => Math.random().toString(36).slice(2, 10);
+const hexOk = h => /^#[0-9a-f]{6}$/i.test(h || '') ? h : '#cccccc';
+const digits = s => String(s || '').replace(/\D/g, '');
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+const phone = s => { const d = digits(s); return d.length === 10 ? `${d.slice(0, 2)} ${d.slice(2, 6)} ${d.slice(6)}` : d; };
+
+/* ---------- Conexión con Supabase ---------- */
+const CFG = window.CORI_CONFIG || {};
+const API = {url:String(CFG.url || '').trim().replace(/\/(rest|auth|storage)\/v1.*$/, '').replace(/\/+$/, ''), key:String(CFG.key || '').trim()};
+// Nunca usar una clave secreta en la página: cualquiera podría verla.
+const secretKey = (() => {
+  if (/^sb_secret_/.test(API.key)) return true;
+  try { return JSON.parse(atob(API.key.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).role === 'service_role'; } catch (e) { return false; }
+})();
+const configured = /^https?:\/\/\S+$/.test(API.url) && API.key.length > 20 && !secretKey;
+let session = null;
+try { session = JSON.parse(sessionStorage.getItem('cori-session')); } catch (e) { session = null; }
+function setSession(s) { session = s && s.access_token ? s : null; try { if (session) sessionStorage.setItem('cori-session', JSON.stringify(session)); else sessionStorage.removeItem('cori-session'); } catch (e) {} }
+function hdrs(json) {
+  const h = {apikey:API.key};
+  if (session) h.Authorization = 'Bearer ' + session.access_token;
+  else if (API.key.startsWith('eyJ')) h.Authorization = 'Bearer ' + API.key;
+  if (json) h['Content-Type'] = 'application/json';
+  return h;
+}
+async function authPost(path, body, withUser) {
+  let r;
+  try { r = await fetch(`${API.url}/auth/v1/${path}`, {method:'POST', headers:withUser ? hdrs(true) : {apikey:API.key, 'Content-Type':'application/json'}, body:JSON.stringify(body || {})}); }
+  catch (e) { throw new Error('No hay conexión. Revisa tu internet e intenta otra vez.'); }
+  const d = await r.json().catch(() => ({}));
+  return {ok:r.ok, status:r.status, d};
+}
+let refreshing = null;
+async function freshSession() {
+  if (!session || !session.expires_at || session.expires_at * 1000 > Date.now() + 60000) return;
+  refreshing = refreshing || authPost('token?grant_type=refresh_token', {refresh_token:session.refresh_token})
+    .then(r => setSession(r.ok ? r.d : null), () => {}).finally(() => { refreshing = null; });
+  await refreshing;
+}
+async function rpc(fn, p, keepalive) {
+  if (!configured) throw new Error('Falta conectar la tienda con Supabase (archivo config.js).');
+  await freshSession();
+  let r;
+  try { r = await fetch(`${API.url}/rest/v1/rpc/${fn}`, {method:'POST', headers:hdrs(true), body:JSON.stringify({p:p || {}}), keepalive:!!keepalive}); }
+  catch (e) { throw new Error('No hay conexión. Revisa tu internet e intenta otra vez.'); }
+  const t = await r.text(); let d = null;
+  try { d = t ? JSON.parse(t) : null; } catch (e) { d = null; }
+  if (!r.ok) {
+    if (r.status === 401 && session) { setSession(null); throw new Error('Tu sesión terminó. Vuelve a entrar al panel.'); }
+    throw new Error((d && (d.message || d.msg)) || 'Algo salió mal. Intenta otra vez.');
+  }
+  return d;
+}
+async function signIn(email, password) {
+  const r = await authPost('token?grant_type=password', {email, password});
+  if (!r.ok) throw new Error(r.status === 400 ? 'Correo o contraseña incorrectos.' : (r.d.msg || r.d.error_description || 'No se pudo entrar. Intenta otra vez.'));
+  setSession(r.d);
+}
+async function signOut() { if (session) await authPost('logout', {}, true).catch(() => {}); setSession(null); }
+async function uploadPhoto(blob) {
+  await freshSession();
+  const path = `variantes/${Date.now()}-${uid()}.jpg`;
+  let r;
+  try { r = await fetch(`${API.url}/storage/v1/object/fotos/${path}`, {method:'POST', headers:{...hdrs(false), 'Content-Type':'image/jpeg'}, body:blob}); }
+  catch (e) { throw new Error('No hay conexión para subir la foto.'); }
+  if (!r.ok) throw new Error('No se pudo subir la foto. Intenta con otra imagen.');
+  return `${API.url}/storage/v1/object/public/fotos/${path}`;
+}
+function dataUrlBlob(url) {
+  const [head, b64] = url.split(','), bin = atob(b64), bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new Blob([bytes], {type:(head.match(/data:(.*?);/) || [])[1] || 'image/jpeg'});
+}
+
+/* ---------- Estado ---------- */
+const now = () => Date.now();
+const S = {mode:'', loaded:false, settings:{name:'Cori Store', tagline:'', whatsapp:'', holdHours:4, maxPieces:5}, categories:[], products:[], variants:[], moves:[], customers:[], orders:[], payments:[], codes:[], availMap:null, cart:{}, promos:{}, tab:'inicio'};
+try { const l = JSON.parse(localStorage.getItem('cori-visita')) || {}; S.cart = l.cart || {}; S.promos = l.promos || {}; } catch (e) {}
+try { S.tab = localStorage.getItem('cori-tab') || 'inicio'; } catch (e) {}
+function save() { try { localStorage.setItem('cori-visita', JSON.stringify({cart:S.cart, promos:S.promos})); localStorage.setItem('cori-tab', S.tab); } catch (e) {} }
+const view = {cat:null, filters:{}, q:'', pick:null, pf:'abiertos', sale:null, pendingPhoto:null, order:null, loading:null, busy:false, draft:{name:'', phone:'', delivery:'persona', notes:''}};
+async function loadShop() {
+  const c = await rpc('shop_catalog');
+  Object.assign(S, {mode:'shop', loaded:true, settings:c.settings, categories:c.categories, products:c.products, variants:c.variants,
+                    moves:[], customers:[], orders:[], payments:[], codes:[], availMap:Object.fromEntries(c.variants.map(v => [v.id, v.avail]))});
+  Object.keys(S.cart).forEach(id => { if (!(id in S.availMap)) delete S.cart[id]; });
+  Object.keys(S.promos).forEach(pid => { if (!S.products.some(p => p.id === pid)) delete S.promos[pid]; });
+  save();
+}
+async function loadAdmin() {
+  const d = await rpc('admin_dump');
+  Object.assign(S, d, {mode:'admin', loaded:true, availMap:null});
+}
+
+/* ---------- Consultas ---------- */
+const V = id => S.variants.find(v => v.id === id);
+const P = id => S.products.find(p => p.id === id);
+const Cu = id => S.customers.find(c => c.id === id) || {name:'Cliente', phone:''};
+const byFolio = f => S.orders.find(o => o.folio === f);
+const byId = id => S.orders.find(o => o.id === id);
+const byOrder = (a, b) => a.order - b.order;
+const total = o => o.items.reduce((a, i) => a + i.qty * i.price, 0);
+const paidOf = o => S.payments.filter(p => p.order === o.id).reduce((a, p) => a + p.amount, 0);
+const owed = o => Math.max(0, total(o) - paidOf(o));
+const isLive = o => o.status === 'confirmado' || (o.status === 'temporal' && (o.paused || o.expiresAt > now()));
+const isClosed = o => o.status === 'confirmado' && o.delivered && owed(o) === 0;
+const isOpen = o => isLive(o) && !isClosed(o);
+const qtyIn = (o, vid) => o.items.filter(i => i.variant === vid).reduce((a, i) => a + i.qty, 0);
+const received = vid => S.moves.filter(m => m.variant === vid).reduce((a, m) => a + m.qty, 0);
+const committed = vid => S.orders.filter(isLive).reduce((a, o) => a + qtyIn(o, vid), 0);
+const handed = vid => S.orders.filter(o => o.status === 'confirmado' && o.delivered).reduce((a, o) => a + qtyIn(o, vid), 0);
+const avail = vid => S.availMap ? (S.availMap[vid] || 0) : received(vid) - committed(vid);
+const inHand = vid => received(vid) - handed(vid);
+const label = v => `${P(v.product) ? P(v.product).name : ''} ${v.color}`.trim();
+const reviewList = () => S.orders.filter(o => o.status === 'temporal' && o.notice);
+const Cat = id => S.categories.find(c => c.id === id);
+const kids = pid => S.categories.filter(c => (c.parent || null) === (pid || null));
+const chain = id => { const out = []; let c = Cat(id); while (c && out.length < 12) { out.unshift(c); c = Cat(c.parent); } return out; };
+const catPath = id => chain(id).map(c => c.name).join(' › ');
+const inCat = (cid, f) => chain(cid).some(c => c.id === f);
+const subtree = id => [id, ...kids(id).flatMap(c => subtree(c.id))];
+const attrsFor = cid => chain(cid).flatMap(c => (c.attrs || []).map(a => ({...a, cat:c.id, from:c.name})));
+const prodCount = id => S.products.filter(p => inCat(p.cat, id)).length;
+const pluralize = w => /[aeiouáéíóú]$/i.test(w) ? w + 's' : w + 'es';
+const vlabel = p => (p && p.variantLabel) || 'Color';
+const dlabel = d => ({persona:'en persona', punto:'en un punto medio', envio:'envío por acordar'})[d] || 'por acordar';
+function sweep() {}
+const codesOf = o => [...new Set(o.items.map(i => i.code).filter(Boolean))];
+const codeUses = k => S.orders.filter(o => o.status !== 'cancelado' && o.status !== 'vencido' && o.items.some(i => i.code === k.code)).length;
+const codeEnd = k => k.endsAt ? Date.parse(k.endsAt + 'T23:59:59') : null;
+function codeFor(str, pid) {
+  const s = String(str || '').trim().toUpperCase(), p = P(pid);
+  const k = s && S.codes.find(c => c.code === s);
+  if (!k || !k.active || !p) return null;
+  const e = codeEnd(k);
+  if (e && now() > e) return null;
+  if (k.maxUses != null && codeUses(k) >= k.maxUses) return null;
+  const r = (k.rules || []).find(x => x.product === pid);
+  return r ? {k, price:Math.min(r.price, p.price)} : null;
+}
+const promoFor = p => { const r = S.mode === 'shop' && S.promos[p.id]; return r && r.code ? {k:{code:r.code}, price:Math.min(r.price, p.price)} : null; };
+const unit = p => { const r = promoFor(p); return r ? r.price : p.price; };
+const bestCodePrice = p => { const ps = S.codes.map(k => codeFor(k.code, p.id)).filter(Boolean).map(r => r.price); return ps.length ? Math.min(...ps) : null; };
+const cartItems = () => Object.entries(S.cart).filter(([id, q]) => q > 0 && V(id));
+const cartCount = () => cartItems().reduce((a, [, q]) => a + q, 0);
+const cartTotal = () => cartItems().reduce((a, [id, q]) => a + q * unit(P(V(id).product)), 0);
+
+/* ---------- Dibujo ---------- */
+const visual = v => v.photo ? `<img src="${esc(v.photo)}" alt="" decoding="async">` : `<span class="ph" style="${cvars(v)}"><span>Sin foto</span></span>`;
+const cvars = v => `--c:${hexOk(v.hex)};--c2:${hexOk(v.hex2 || v.hex)}`;
+const sw = v => `<span class="sw" style="${cvars(v)}"></span>`;
+const ico = {
+  inicio:'<svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+  pedidos:'<svg viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17.5" rx="2"/><path d="M9 9h6M9 13h6M9 17h3.5"/></svg>',
+  vender:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>',
+  cobrar:'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M15.5 15h2.5"/></svg>',
+  mas:'<svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18.5" cy="12" r="1.2"/></svg>',
+  bell:'<svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.8 1.8H4.2z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>'
+};
+
+/* ---------- Utilidades ---------- */
+const tTime = ts => new Date(ts).toLocaleTimeString('es-MX', {hour:'numeric', minute:'2-digit'});
+const tDay = ts => new Date(ts).toLocaleDateString('es-MX', {day:'numeric', month:'short'});
+function left(ms) { ms = Math.max(0, ms); const h = Math.floor(ms / HOUR), m = Math.floor(ms % HOUR / 6e4); return h ? `${h} h ${m} min` : `${m} min`; }
+let tt;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 3000); }
+const wa = (phone, text) => { const n = digits(phone); return `https://wa.me/${n ? '52' + n : ''}?text=${encodeURIComponent(text)}`; };
+function orderText(o) {
+  const c = Cu(o.customer);
+  const lines = o.items.map(i => { const v = V(i.variant); return `- ${i.qty} × ${v ? label(v) : 'Pieza'} (${money(i.price)} c/u)`; });
+  return `Hola, soy ${c.name}. Aparté en ${S.settings.name} el folio ${o.folio}:\n${lines.join('\n')}\nTotal: ${money(total(o))}${codesOf(o).length ? ` (código ${codesOf(o).join(', ')})` : ''}\nEntrega: ${dlabel(o.delivery)}.`;
+}
+const reminderText = (c, list) => `Hola ${c.name}, te escribo de ${S.settings.name} para recordarte tu saldo pendiente de ${money(list.reduce((a, o) => a + owed(o), 0))} (${list.map(o => o.folio).join(', ')}). ¡Gracias!`;
+function limitNote() {
+  const m = S.settings.maxPieces;
+  return `<div class="note warn"><p>Puedes apartar hasta ${plural(m, 'pieza', 'piezas')} por aquí. Si desea más piezas, comuníquese por WhatsApp.</p><a class="btn ghost" href="${wa(S.settings.whatsapp, `Hola, me interesa apartar más de ${m} termos en ${S.settings.name}.`)}" target="_blank" rel="noopener">Escribir por WhatsApp</a></div>`;
+}
+
+/* ---------- Hoja inferior ---------- */
+let lastFocus = null;
+const sheetOpen = () => !!$('#sheet-root').firstChild;
+function openSheet(title, body) {
+  const r = $('#sheet-root'), prev = r.querySelector('.sheet'), top = prev ? prev.scrollTop : 0;
+  if (!prev) lastFocus = document.activeElement;
+  r.innerHTML = `<div class="scrim" data-act="close-sheet"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t" tabindex="-1"><header><h2 id="sh-t">${title}</h2><button class="x" type="button" data-act="close-sheet" aria-label="Cerrar">×</button></header><div class="sb">${body}</div></div>`;
+  document.body.classList.add('lock');
+  const sh = r.querySelector('.sheet');
+  if (prev) sh.scrollTop = top; else sh.focus({preventScroll:true});
+}
+function closeSheet() {
+  $('#sheet-root').innerHTML = '';
+  document.body.classList.remove('lock');
+  if (lastFocus && document.contains(lastFocus)) lastFocus.focus({preventScroll:true});
+  lastFocus = null;
+}
+
+/* ---------- Tienda ---------- */
+const chipC = (c, sel) => `<button class="chip" type="button" data-act="cat" data-id="${c.id}" aria-pressed="${!!sel && sel.id === c.id}">${esc(c.name)}</button>`;
+function prodTile(p) {
+  const vs = S.variants.filter(v => v.product === p.id && v.active).sort(byOrder);
+  const av = vs.reduce((a, v) => a + Math.max(0, avail(v.id)), 0), u = unit(p), lbl = vlabel(p).toLowerCase();
+  const cover = vs.find(v => v.photo && avail(v.id) > 0) || vs.find(v => v.photo) || vs[0];
+  return `<button class="tile${av <= 0 ? ' out' : ''}" type="button" data-act="open-product" data-id="${p.id}"><span class="fc">${visual(cover)}${av <= 0 ? '<span class="stock">Agotado</span>' : ''}</span><span class="nm">${esc(p.name)}</span><span class="pr">${u < p.price ? `<s>${money(p.price)}</s> ` : ''}<b>${money(u)}</b></span><span class="tdots" aria-hidden="true">${vs.slice(0, 12).map(sw).join('')}${vs.length > 12 ? `<small>+${vs.length - 12}</small>` : ''}</span><span class="av${av <= 0 ? ' none' : av <= 2 ? ' low' : ''}">${vs.length} ${esc(vs.length === 1 ? lbl : pluralize(lbl))}, ${av <= 0 ? 'sin piezas por ahora' : plural(av, 'pieza disponible', 'piezas disponibles')}</span></button>`;
+}
+function renderShop() {
+  const st = S.settings, n = cartCount();
+  const live = S.products.filter(p => p.active && S.variants.some(v => v.product === p.id && v.active));
+  if (view.cat && !Cat(view.cat)) view.cat = null;
+  const path = view.cat ? chain(view.cat) : [], used = id => live.some(p => inCat(p.cat, id));
+  const rows = [`<nav class="chips" aria-label="Categorías"><button class="chip" type="button" data-act="cat" aria-pressed="${!path.length}">Todos</button>${kids(null).filter(c => used(c.id)).map(c => chipC(c, path[0])).join('')}</nav>`];
+  path.forEach((c, i) => { const ks = kids(c.id).filter(x => used(x.id)); if (ks.length) rows.push(`<nav class="chips sub" aria-label="Dentro de ${esc(c.name)}"><button class="chip" type="button" data-act="cat" data-id="${c.id}" aria-pressed="${path.length === i + 1}">Todo ${esc(c.name)}</button>${ks.map(x => chipC(x, path[i + 1])).join('')}</nav>`); });
+  let list = live.filter(p => !view.cat || inCat(p.cat, view.cat));
+  const amap = new Map();
+  list.forEach(p => attrsFor(p.cat).forEach(a => { const val = (p.attrs || {})[a.id]; if (!val) return; if (!amap.has(a.id)) amap.set(a.id, {a, vals:new Set()}); amap.get(a.id).vals.add(val); }));
+  Object.keys(view.filters).forEach(id => { if (!amap.has(id)) delete view.filters[id]; });
+  [...amap.values()].filter(x => x.vals.size > 1).forEach(({a, vals}) => rows.push(`<nav class="chips sub" aria-label="Filtrar por ${esc(a.name)}"><span class="chip-l">${esc(a.name)}</span><button class="chip" type="button" data-act="flt" data-a="${a.id}" aria-pressed="${!view.filters[a.id]}">Todos</button>${[...vals].sort().map(v => `<button class="chip" type="button" data-act="flt" data-a="${a.id}" data-v="${esc(v)}" aria-pressed="${view.filters[a.id] === v}">${esc(v)}</button>`).join('')}</nav>`));
+  list = list.filter(p => Object.entries(view.filters).every(([id, v]) => (p.attrs || {})[id] === v));
+  const q = view.q.trim().toLowerCase();
+  if (q) list = list.filter(p => [p.name, p.desc, catPath(p.cat), ...Object.values(p.attrs || {}), ...S.variants.filter(v => v.product === p.id && v.active).map(v => v.color)].join(' ').toLowerCase().includes(q));
+  const filtered = q || Object.keys(view.filters).length;
+  app.innerHTML = `
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-row"><h1>${esc(st.name)}</h1><button class="btn ghost" type="button" data-act="open-cart">Mi apartado${n ? ` (${n})` : ''}</button></div>
+    <p class="tagline">${esc(st.tagline)}</p>
+    ${live.length >= 6 ? `<label class="sr" for="q">Buscar</label><input class="field search" id="q" type="search" placeholder="Buscar producto, color o categoría" value="${esc(view.q)}" data-live="q" autocomplete="off">` : ''}
+  </section>
+  ${rows.join('')}
+  <section class="wall" aria-label="Productos">${list.map(prodTile).join('') || (filtered ? '<p class="empty">No encontramos productos con esos filtros. <button class="link" type="button" data-act="flt-clear">Quitar filtros</button></p>' : '<p class="empty">Todavía no hay productos en esta categoría.</p>')}</section>
+  <footer class="foot"><p>Los apartados duran ${plural(st.holdHours, 'hora', 'horas')} y se pagan por transferencia.</p><a href="#admin">Panel de administración</a></footer>
+</main>
+${n ? `<div class="cartbar"><button class="btn primary" type="button" data-act="open-cart"><span>Ver mi apartado (${plural(n, 'pieza', 'piezas')})</span><span>${money(cartTotal())}</span></button></div>` : ''}`;
+}
+function promoBox(p, vid) {
+  const r = promoFor(p);
+  if (r) return `<div class="note good promo-on"><span>Código <b>${esc(r.k.code)}</b> aplicado: ${money(r.price)} por pieza.</span><button class="btn ghost" type="button" data-act="promo-clear" data-p="${p.id}" data-v="${vid}">Quitar</button></div>`;
+  return `<form class="promo" data-form="promo" data-p="${p.id}" data-v="${vid}" autocomplete="off"><label class="sr" for="promo-in">Código promocional de ${esc(p.name)}</label><input class="field" id="promo-in" name="code" placeholder="¿Tienes código promocional?" autocapitalize="characters"><button class="btn" type="submit">Aplicar</button></form><p class="err" id="promo-err" role="alert"></p>`;
+}
+function openProductView(pid) {
+  const vs = S.variants.filter(v => v.product === pid && v.active).sort(byOrder);
+  const first = vs.find(v => avail(v.id) > 0) || vs[0];
+  if (first) openVariant(first.id); else toast('Este producto todavía no tiene piezas.');
+}
+function openVariant(id) {
+  const v = V(id); if (!v) return;
+  const p = P(v.product), a = avail(id), u = unit(p);
+  const sibs = S.variants.filter(x => x.product === p.id && x.active).sort(byOrder);
+  const room = S.settings.maxPieces - cartCount();
+  const max = Math.max(0, Math.min(a - (S.cart[id] || 0), room));
+  const specs = attrsFor(p.cat).filter(x => (p.attrs || {})[x.id]);
+  let buy;
+  if (a <= 0) buy = `<p class="note">Ya no hay piezas de ${esc(v.color)}. Pregunta por WhatsApp si volverán a llegar.</p>`;
+  else if (room <= 0) buy = limitNote();
+  else if (max <= 0) buy = `<p class="note">Ya tienes en tu apartado todas las piezas disponibles de ${esc(v.color)}.</p>`;
+  else buy = `<div class="addrow"><div class="step"><button type="button" data-act="dq" data-d="-1" aria-label="Una menos">−</button><output id="dq" data-q="1" data-max="${max}">1</output><button type="button" data-act="dq" data-d="1" aria-label="Una más">+</button></div><button class="btn primary grow" type="button" data-act="add" data-id="${id}">Agregar al apartado</button></div>`;
+  openSheet(esc(p.name), `
+<div class="hero-tile" style="${cvars(v)}">${visual(v)}</div>
+${sibs.length > 1 ? `<p class="hint center">${esc(vlabel(p))}: ${sibs.length} opciones</p>` : ''}
+<div class="sibs" role="group" aria-label="${esc(vlabel(p))}">${sibs.map(x => `<button type="button" class="dot${x.id === id ? ' on' : ''}" data-act="open-variant" data-id="${x.id}" style="${cvars(x)}" aria-label="${esc(x.color)}" aria-pressed="${x.id === id}"></button>`).join('')}</div>
+<h3 class="vname">${esc(v.color)}</h3>
+<p class="vprice">${u < p.price ? `<s>${money(p.price)}</s> ` : ''}<b>${money(u)}</b> por pieza</p>
+${promoBox(p, id)}
+<p class="muted">${a <= 0 ? 'Agotado por ahora.' : a === 1 ? 'Queda 1 pieza.' : `Quedan ${a} piezas.`}${p.capacity ? ` ${esc(p.capacity)}.` : ''}</p>
+${specs.length ? `<dl class="specs">${specs.map(x => `<dt>${esc(x.name)}</dt><dd>${esc(p.attrs[x.id])}</dd>`).join('')}</dl>` : ''}
+<p>${esc(p.desc)}</p>
+${buy}`);
+}
+function addToCart(id, q) {
+  const room = S.settings.maxPieces - cartCount();
+  if (q > room) { openSheet('Límite de piezas', limitNote()); return false; }
+  if ((S.cart[id] || 0) + q > avail(id)) { toast('Ya no hay suficientes piezas de ese color.'); return false; }
+  S.cart[id] = (S.cart[id] || 0) + q; save(); render();
+  toast(q === 1 ? 'Se agregó 1 pieza a tu apartado' : `Se agregaron ${q} piezas a tu apartado`);
+  return true;
+}
+function openCart() {
+  const items = cartItems();
+  if (!items.length) { openSheet('Mi apartado', `<p class="empty">Todavía no agregas nada. Toca un color para empezar.</p><button class="btn primary wide" type="button" data-act="close-sheet">Ver colores</button>`); return; }
+  const max = S.settings.maxPieces, n = cartCount(), d = view.draft;
+  openSheet('Mi apartado', `
+<ul class="lines">${items.map(([id, q]) => { const v = V(id), p = P(v.product); return `<li>${sw(v)}<span class="ln"><b>${esc(v.color)}</b><small>${esc(p.name)}, ${money(unit(p))} c/u${promoFor(p) ? ` con código ${esc(promoFor(p).k.code)}` : ''}</small></span><span class="step"><button type="button" data-act="cart" data-id="${id}" data-d="-1" aria-label="Una menos de ${esc(v.color)}">−</button><output>${q}</output><button type="button" data-act="cart" data-id="${id}" data-d="1" aria-label="Una más de ${esc(v.color)}">+</button></span></li>`; }).join('')}</ul>
+<p class="sum"><span>Total</span><b>${money(cartTotal())}</b></p>
+${n >= max ? limitNote() : ''}
+<form data-form="checkout" class="col" novalidate>
+  <label class="lbl" for="ck-name">Tu nombre</label><input class="field" id="ck-name" name="name" data-draft="name" value="${esc(d.name)}" autocomplete="name">
+  <label class="lbl" for="ck-phone">Tu WhatsApp, a 10 dígitos</label><input class="field" id="ck-phone" name="phone" data-draft="phone" value="${esc(d.phone)}" inputmode="tel" autocomplete="tel-national">
+  <fieldset class="fs"><legend class="lbl">¿Cómo lo recibes?</legend><div class="seg">${[['persona','En persona'],['punto','Punto medio'],['envio','Envío']].map(([v, l]) => `<label><input type="radio" name="delivery" value="${v}" data-draft="delivery"${d.delivery === v ? ' checked' : ''}><span>${l}</span></label>`).join('')}</div><p class="hint">El envío es excepcional y se acuerda por WhatsApp.</p></fieldset>
+  <label class="lbl" for="ck-notes">Notas (opcional)</label><textarea class="field" id="ck-notes" name="notes" rows="2" data-draft="notes">${esc(d.notes)}</textarea>
+  <p class="err" id="ck-err" role="alert"></p>
+  <button class="btn primary wide" type="submit">Apartar ${plural(n, 'pieza', 'piezas')}</button>
+  <p class="hint">Tu apartado dura ${plural(S.settings.holdHours, 'hora', 'horas')}. En el siguiente paso te damos los datos para transferir.</p>
+</form>`);
+}
+
+/* ---------- Página del apartado (cliente) ---------- */
+const orderShell = (name, inner) => `<header class="top"><div class="wrap"><a class="brand" href="#">${esc(name || S.settings.name)}</a><a class="btn ghost" href="#">Ver catálogo</a></div></header><main class="narrow">${inner}</main>`;
+function orderTextP(o) {
+  const codes = [...new Set(o.items.map(i => i.code).filter(Boolean))];
+  const lines = o.items.map(i => `- ${i.qty} × ${i.product} ${i.color} (${money(i.price)} c/u)`);
+  return `Hola, soy ${o.customerName}. Aparté en ${o.store.name} el folio ${o.folio}:\n${lines.join('\n')}\nTotal: ${money(o.total)}${codes.length ? ` (código ${codes.join(', ')})` : ''}\nEntrega: ${dlabel(o.delivery)}.`;
+}
+// La CLABE (18 dígitos) y la tarjeta (16) se muestran en grupos para leerlas fácil; "Copiar" copia solo los números.
+const acctDigits = c => String(c).replace(/\s+/g, '');
+const acctLabel = c => /^\d{18}$/.test(acctDigits(c)) ? 'CLABE' : /^\d{16}$/.test(acctDigits(c)) ? 'Tarjeta' : 'Cuenta';
+const acctFmt = c => { const d = acctDigits(c); return /^\d{18}$/.test(d) ? d.replace(/^(\d{3})(\d{3})(\d{11})(\d)$/, '$1 $2 $3 $4') : /^\d{16}$/.test(d) ? d.replace(/(\d{4})(?=\d)/g, '$1 ') : c; };
+const waKey = o => `cori-wa-${o.folio}-${o.token}`;
+const waDone = o => { try { return o.waSent || localStorage.getItem(waKey(o)) === '1'; } catch (e) { return o.waSent; } };
+function renderOrder(rest) {
+  const [folio, token] = rest.split('/'), o = view.order;
+  if (!o || o.folio !== folio || o.token !== token) {
+    if (view.loading === 'order') return;
+    view.loading = 'order'; app.innerHTML = loadingHTML();
+    rpc('shop_order', {folio, token}).then(v => { view.loading = null; view.order = v; render(); },
+      e => { view.loading = null; app.innerHTML = orderShell('', `<h1 class="folio-h">No encontramos ese apartado</h1><p class="lead">${esc(e.message)}</p><a class="btn primary" href="#">Ver catálogo</a>`); });
+    return;
+  }
+  const st = o.store, owedO = Math.max(0, o.total - o.paid), codes = [...new Set(o.items.map(i => i.code).filter(Boolean))];
+  let status;
+  if (o.status === 'temporal' && o.paused) status = `<p class="note warn">Estamos revisando tu pago. Tu apartado no vence mientras lo confirmamos.</p>`;
+  else if (o.status === 'temporal') status = `<p class="lead">Tus piezas están apartadas hasta las <b>${tTime(o.expiresAt)}</b>, en ${left(o.expiresAt - now())}.</p>`;
+  else if (o.status === 'confirmado') status = `<p class="note good">Tu apartado está confirmado.${owedO > 0 ? ` Saldo pendiente: ${money(owedO)}.` : ' Pago recibido.'}${o.delivered ? ' Ya fue entregado.' : ''}</p>`;
+  else if (o.status === 'vencido') status = `<p class="note bad">Este apartado venció a las ${tTime(o.expiresAt)} y las piezas se liberaron. Si aún las quieres, escríbenos por WhatsApp.</p>`;
+  else status = `<p class="note bad">Este apartado se canceló.</p>`;
+  const b = o.bank || {}, bank = b.bank || b.holder || b.clabe;
+  const sent = waDone(o);
+  const steps = o.status !== 'temporal' ? '' : `<ol class="steps">
+<li><h3>Envía tu pedido por WhatsApp</h3><p>El mensaje ya va escrito con tu folio.</p><a class="btn primary" href="${wa(st.whatsapp, orderTextP(o))}" target="_blank" rel="noopener" data-act="wa-sent">Enviar por WhatsApp</a>${sent ? '<p class="hint ok">Enviado.</p>' : ''}</li>
+<li><h3>Transfiere ${money(o.total)}</h3>${bank ? `<dl class="bank">${b.bank ? `<dt>Banco</dt><dd>${esc(b.bank)}</dd>` : ''}${b.holder ? `<dt>Titular</dt><dd>${esc(b.holder)}</dd>` : ''}${b.clabe ? `<dt>${acctLabel(b.clabe)}</dt><dd><span class="acct">${esc(acctFmt(b.clabe))}</span><button class="btn ghost" type="button" data-act="copy" data-text="${esc(acctDigits(b.clabe))}">Copiar</button></dd>` : ''}</dl>` : '<p>Te compartimos los datos para transferir por WhatsApp.</p>'}</li>
+<li><h3>Avísanos que ya transferiste</h3>${o.notice ? `<p class="note good">Favor de mandar captura de transferencia al WhatsApp para confirmar tu pago.</p>` : `<button class="btn" type="button" data-act="transferi"${sent ? '' : ' disabled'}>Ya transferí</button>${sent ? '' : '<p class="hint">Se activa después de enviar tu pedido por WhatsApp.</p>'}`}</li></ol>`;
+  app.innerHTML = orderShell(st.name, `
+<h1 class="folio-h">Apartado ${esc(o.folio)}</h1>
+<p class="muted">A nombre de ${esc(o.customerName)}. Entrega ${esc(dlabel(o.delivery))}.</p>
+${status}
+<ul class="lines">${o.items.map(i => `<li>${sw(i)}<span class="ln"><b>${i.qty} × ${esc(i.color)}</b><small>${esc(i.product)}, ${money(i.price)} c/u</small></span><b>${money(i.qty * i.price)}</b></li>`).join('')}</ul>
+<p class="sum"><span>Total${codes.length ? ` con código ${esc(codes.join(', '))}` : ''}</span><b>${money(o.total)}</b></p>
+${steps}
+<p class="hint">Guarda esta página para consultar cómo va tu apartado.</p>
+<p><a href="#">Seguir viendo el catálogo</a></p>`);
+}
+
+/* ---------- Panel ---------- */
+function reviewBanner() {
+  const L = reviewList(); if (!L.length) return '';
+  return `<section class="review" aria-label="Pagos por revisar"><h2 class="h2">${ico.bell}${L.length === 1 ? '1 pago por revisar' : `${L.length} pagos por revisar`}</h2><p>Avisaron que ya transfirieron. Revisa tu banco y confirma.</p>${L.map(orderRow).join('')}</section>`;
+}
+function orderRow(o) {
+  const c = Cu(o.customer), tot = total(o), pd = paidOf(o), ow = owed(o), closed = isClosed(o), id = o.id;
+  const tags = [`<span class="tag">${o.origin === 'web' ? 'Web' : 'En persona'}</span>`];
+  if (o.status === 'temporal') tags.push(o.paused ? '<span class="tag warn">Avisó que ya transfirió</span>' : `<span class="tag warn">Vence en ${left(o.expiresAt - now())}</span>`);
+  else if (o.status === 'vencido') tags.push('<span class="tag bad">Vencido</span>');
+  else if (o.status === 'cancelado') tags.push('<span class="tag bad">Cancelado</span>');
+  else if (closed) tags.push('<span class="tag good">Cerrado: pagado y entregado</span>');
+  else tags.push('<span class="tag">Definitivo</span>');
+  if ((o.status === 'confirmado' || o.status === 'temporal') && !closed) {
+    tags.push(ow === 0 ? '<span class="tag good">Pagado</span>' : pd > 0 ? `<span class="tag warn">Abonó ${money(pd)}</span>` : '<span class="tag warn">Sin pagar</span>');
+    if (o.status === 'confirmado') tags.push(o.delivered ? '<span class="tag good">Entregado</span>' : '<span class="tag">Por entregar</span>');
+  }
+  const waBtn = `<a class="btn ghost" href="${wa(c.phone, `Hola ${c.name}, te escribo de ${S.settings.name} sobre tu pedido ${o.folio}.`)}" target="_blank" rel="noopener">WhatsApp</a>`;
+  const b = (act, text, cls = '') => `<button class="btn${cls ? ' ' + cls : ''}" type="button" data-act="${act}" data-id="${id}">${text}</button>`;
+  let acts = '';
+  if (o.status === 'temporal' && o.notice) acts = b('o-confirm-pay', 'Pago recibido', 'primary') + b('o-confirm', 'Confirmar sin pago') + waBtn + b('o-cancel', 'Cancelar', 'danger');
+  else if (o.status === 'temporal') acts = b('o-confirm', 'Confirmar', 'primary') + b('o-extend', 'Extender') + waBtn + b('o-cancel', 'Cancelar', 'danger');
+  else if (o.status === 'confirmado' && !closed) acts = (ow > 0 ? b('o-pay', 'Registrar pago', 'primary') : '') + b('o-deliver', o.delivered ? 'Desmarcar entrega' : 'Marcar entregado', ow > 0 ? '' : 'primary') + waBtn + b('o-cancel', 'Cancelar', 'danger');
+  else if (o.status === 'vencido') acts = b('o-reactivate', 'Reactivar como definitivo') + waBtn;
+  const items = o.items.map(i => { const v = V(i.variant); return `${i.qty} × ${esc(v ? v.color : 'Pieza')}`; }).join(', ');
+  return `<article class="order"><div class="oh"><span class="folio">${esc(o.folio)}</span><span class="ot">${money(tot)}</span></div>
+<p><b>${esc(c.name)}</b>${c.phone ? ` <span class="muted">${esc(phone(c.phone))}</span>` : ''}</p>
+<p>${items}${codesOf(o).length ? ` <span class="muted">con código ${esc(codesOf(o).join(', '))}</span>` : ''}</p>
+${o.notes ? `<p class="onote">${esc(o.notes)}</p>` : ''}
+<p class="od muted">Entrega ${esc(dlabel(o.delivery))}${ow > 0 && pd > 0 ? `, falta ${money(ow)}` : ''}. Pedido el ${tDay(o.createdAt)} a las ${tTime(o.createdAt)}</p>
+<div class="tags">${tags.join('')}</div>${acts ? `<div class="acts">${acts}</div>` : ''}</article>`;
+}
+function aInicio() {
+  const vs = S.variants.filter(v => v.active).sort(byOrder);
+  const av = vs.reduce((a, v) => a + Math.max(0, avail(v.id)), 0);
+  const d = new Date(now()), m0 = new Date(d.getFullYear(), d.getMonth(), 1).getTime(), mes = d.toLocaleDateString('es-MX', {month:'long'});
+  const month = S.orders.filter(o => o.status === 'confirmado' && o.createdAt >= m0);
+  const sold = month.reduce((a, o) => a + total(o), 0), pcs = month.reduce((a, o) => a + o.items.reduce((b, i) => b + i.qty, 0), 0);
+  const gain = month.reduce((a, o) => a + o.items.reduce((b, i) => { const v = V(i.variant), p = v && P(v.product); return b + i.qty * (i.price - (p ? p.cost || 0 : 0)); }, 0), 0);
+  const debt = S.orders.filter(o => o.status === 'confirmado' && owed(o) > 0), owedT = debt.reduce((a, o) => a + owed(o), 0), people = new Set(debt.map(o => o.customer)).size;
+  const web = S.orders.filter(o => o.status === 'temporal' && isLive(o));
+  return `<h1>${plural(av, 'termo disponible', 'termos disponibles')}</h1>
+<p class="lead">Te deben ${money(owedT)}. En ${mes} llevas ${money(sold)} vendidos.</p>
+${reviewBanner()}
+<div class="kpis">
+  <div class="kpi"><span class="l">Vendido en ${mes}</span><span class="v">${money(sold)}</span><span class="s">${plural(pcs, 'pieza', 'piezas')}</span></div>
+  <div class="kpi"><span class="l">Ganancia en ${mes}</span><span class="v">${money(gain)}</span><span class="s">ya descontado el costo</span></div>
+  <div class="kpi"><span class="l">Por cobrar</span><span class="v">${money(owedT)}</span><span class="s">${plural(people, 'persona', 'personas')}</span></div>
+  <div class="kpi"><span class="l">Apartados web abiertos</span><span class="v">${web.length}</span><span class="s">${web.filter(o => !o.paused).length} con reloj corriendo</span></div>
+</div>
+<div class="acts"><button class="btn primary" type="button" data-act="tab" data-tab="vender">Registrar venta</button><button class="btn" type="button" data-act="tab" data-tab="pedidos">Ver pedidos</button></div>
+<h2 class="h2">Disponibles por color</h2>
+<ul class="bars">${vs.map(v => { const r = received(v.id), a = Math.max(0, avail(v.id)); return `<li>${sw(v)}<span>${esc(v.color)}</span><span class="track"><span style="width:${r ? Math.round(a / r * 100) : 0}%;${cvars(v)}"></span></span><span class="bq">${a} de ${r}</span></li>`; }).join('')}</ul>`;
+}
+function aPedidos() {
+  const f = view.pf;
+  const filt = {abiertos:() => true, web:o => o.status === 'temporal', entregar:o => !o.delivered, pagar:o => owed(o) > 0}[f] || (() => true);
+  const list = S.orders.filter(o => isOpen(o) && !(o.status === 'temporal' && o.notice)).filter(filt).sort((a, b) => b.createdAt - a.createdAt);
+  const hist = S.orders.filter(o => !isOpen(o)).sort((a, b) => (b.closedAt || b.createdAt) - (a.closedAt || a.createdAt));
+  return `<h1>Pedidos</h1>${reviewBanner()}
+<nav class="chips" aria-label="Filtrar pedidos">${[['abiertos','Abiertos'],['web','Apartados web'],['entregar','Por entregar'],['pagar','Con saldo']].map(([k, l]) => `<button class="chip" type="button" data-act="pf" data-f="${k}" aria-pressed="${f === k}">${l}</button>`).join('')}</nav>
+<div>${list.map(orderRow).join('') || `<p class="empty">No hay pedidos en esta vista. Las ventas en persona se registran en <button class="link" type="button" data-act="tab" data-tab="vender">Vender</button>.</p>`}</div>
+<details class="hist"><summary>Historial de pedidos cerrados (${hist.length})</summary><div>${hist.map(orderRow).join('') || '<p class="empty">Aún no hay pedidos cerrados.</p>'}</div></details>`;
+}
+const salePrice = p => view.sale && view.sale.mode === 'promo' ? (bestCodePrice(p) ?? p.price) : p.price;
+const saleTotal = () => Object.entries(view.sale.items).reduce((a, [id, q]) => { const v = V(id); return a + (v ? q * salePrice(P(v.product)) : 0); }, 0);
+function aVender() {
+  const sale = view.sale || (view.sale = {items:{}, mode:'normal', pay:'no'});
+  const prods = S.products.filter(p => p.active), p0 = prods[0], cp = prods.map(bestCodePrice).find(x => x != null) ?? null;
+  if (cp == null) sale.mode = 'normal';
+  return `<h1>Registrar venta</h1><p class="lead">Para lo que vendes en persona o por WhatsApp. Las piezas se descuentan al guardar.</p>
+<form data-form="sale" class="col" autocomplete="off">
+${prods.map(p => `<h2 class="h2">${esc(p.name)}</h2><ul class="pick">${S.variants.filter(v => v.product === p.id && v.active).sort(byOrder).map(v => { const a = avail(v.id), q = sale.items[v.id] || 0; return `<li>${sw(v)}<span class="pn"><b>${esc(v.color)}</b><small>${a <= 0 ? 'Agotado' : plural(a, 'disponible', 'disponibles')}</small></span><span class="step"><button type="button" data-act="sale" data-id="${v.id}" data-d="-1" aria-label="Una menos de ${esc(v.color)}">−</button><output id="sq-${v.id}">${q}</output><button type="button" data-act="sale" data-id="${v.id}" data-d="1" aria-label="Una más de ${esc(v.color)}"${a <= q ? ' disabled' : ''}>+</button></span></li>`; }).join('')}</ul>`).join('')}
+<fieldset class="fs"><legend class="lbl">Precio por pieza</legend><div class="seg"><label><input type="radio" name="mode" value="normal" data-chg="sale-mode"${sale.mode === 'normal' ? ' checked' : ''}><span>Normal${p0 ? ` ${money(p0.price)}` : ''}</span></label>${cp != null ? `<label><input type="radio" name="mode" value="promo" data-chg="sale-mode"${sale.mode === 'promo' ? ' checked' : ''}><span>Con descuento${prods.length === 1 ? ` ${money(cp)}` : ''}</span></label>` : ''}</div></fieldset>
+<label class="lbl" for="s-name">Cliente</label><input class="field" id="s-name" name="name" list="clientes" placeholder="Nombre">
+<datalist id="clientes">${S.customers.map(c => `<option value="${esc(c.name)}"></option>`).join('')}</datalist>
+<label class="lbl" for="s-phone">WhatsApp del cliente (opcional)</label><input class="field" id="s-phone" name="phone" inputmode="tel">
+<fieldset class="fs"><legend class="lbl">¿Ya pagó?</legend><div class="seg">${[['no','Todavía no'],['full','Completo'],['part','Abono']].map(([v, l]) => `<label><input type="radio" name="pay" value="${v}" data-chg="sale-pay"${sale.pay === v ? ' checked' : ''}><span>${l}</span></label>`).join('')}</div></fieldset>
+<div id="s-paybox"${sale.pay === 'no' ? ' hidden' : ''}>
+  <div id="s-abono"${sale.pay === 'part' ? '' : ' hidden'}><label class="lbl" for="s-amt">Monto del abono</label><input class="field" id="s-amt" name="amount" type="number" inputmode="numeric" min="1" step="1"></div>
+  <fieldset class="fs"><legend class="lbl">¿Cómo pagó?</legend><div class="seg"><label><input type="radio" name="method" value="efectivo" checked><span>Efectivo</span></label><label><input type="radio" name="method" value="transferencia"><span>Transferencia</span></label></div></fieldset>
+</div>
+<label class="switch"><input type="checkbox" name="delivered" checked><span>Ya se lo entregué</span></label>
+<label class="lbl" for="s-notes">Notas (opcional)</label><textarea class="field" id="s-notes" name="notes" rows="2" placeholder="Por ejemplo: paga en la quincena"></textarea>
+<p class="sum"><span>Total</span><b id="s-total">${money(saleTotal())}</b></p>
+<p class="err" id="s-err" role="alert"></p>
+<button class="btn primary wide" type="submit">Guardar venta</button>
+</form>`;
+}
+function aCobrar() {
+  const debt = S.orders.filter(o => o.status === 'confirmado' && owed(o) > 0);
+  const sum = L => L.reduce((a, o) => a + owed(o), 0);
+  const groups = [...new Set(debt.map(o => o.customer))].map(id => ({c:Cu(id), list:debt.filter(o => o.customer === id)})).sort((a, b) => sum(b.list) - sum(a.list));
+  return `<h1>Te deben ${money(sum(debt))}</h1>${groups.length ? `<p class="lead">${groups.length === 1 ? '1 persona tiene' : `${groups.length} personas tienen`} saldo pendiente.</p>` : ''}
+<div>${groups.map(({c, list}) => `<article class="debt"><div class="oh"><b class="dn">${esc(c.name)}</b><span class="ot">${money(sum(list))}</span></div>
+${list.map(o => `<div class="dl"><span>${esc(o.folio)}, ${tDay(o.createdAt)}${paidOf(o) > 0 ? `, abonó ${money(paidOf(o))}` : ''}</span><span class="dl-r"><b>${money(owed(o))}</b><button class="btn" type="button" data-act="o-pay" data-id="${o.id}">Registrar abono</button></span></div>`).join('')}
+<div class="acts"><a class="btn ghost" href="${wa(c.phone, reminderText(c, list))}" target="_blank" rel="noopener">Recordar por WhatsApp</a></div>${c.phone ? '' : '<p class="hint">Sin número guardado: WhatsApp te pedirá elegir el contacto.</p>'}</article>`).join('') || '<p class="empty">Nadie te debe. Cuando registres una venta sin pago completo, aparece aquí.</p>'}</div>`;
+}
+const back = () => `<button class="back" type="button" data-act="tab" data-tab="mas">‹ Volver a Más</button>`;
+function aMas() {
+  return `<h1>Más</h1><ul class="menu">${[['productos','Productos','Fotos, precios, colores o tallas'],['categorias','Categorías','Categorías, subcategorías y características para filtrar'],['inventario','Inventario','Entradas de mercancía y ajustes'],['codigos','Códigos','Códigos promocionales'],['pagina','Editar página','Nombre, WhatsApp, datos para transferir y reglas de apartado']].map(([t, l, d]) => `<li><button type="button" data-act="tab" data-tab="${t}"><b>${l}</b><span>${d}</span></button></li>`).join('')}</ul>
+<div class="acts gapt"><button class="btn" type="button" data-act="reload">Actualizar datos</button><button class="btn ghost" type="button" data-act="logout">Salir del panel</button></div>`;
+}
+const varOptions = () => S.variants.slice().sort(byOrder).map(v => `<option value="${v.id}">${esc(label(v))}</option>`).join('');
+function aProductos() {
+  return `${back()}<h1>Productos</h1><p class="lead">Las categorías y sus características se manejan en <button class="link" type="button" data-act="tab" data-tab="categorias">Categorías</button>.</p>
+${S.products.map(p => { const lbl = vlabel(p), at = attrsFor(p.cat).filter(a => (p.attrs || {})[a.id]); return `<section class="prod"><div class="oh"><div><h2 class="h2">${esc(p.name)}</h2><p class="muted">${esc(catPath(p.cat) || 'Sin categoría')}. ${money(p.price)} al público, costo ${money(p.cost)}.${at.length ? ' ' + at.map(a => `${esc(a.name)}: ${esc(p.attrs[a.id])}`).join(', ') + '.' : ''}${p.active ? '' : ' Oculto en la tienda.'}</p></div><button class="btn" type="button" data-act="edit-product" data-id="${p.id}">Editar</button></div>
+<ul class="vlist">${S.variants.filter(v => v.product === p.id).sort(byOrder).map(v => `<li><span class="vt" style="${cvars(v)}">${visual(v)}</span><span class="pn"><b>${esc(v.color)}</b><small>${plural(Math.max(0, avail(v.id)), 'disponible', 'disponibles')}${v.photo ? '' : ', sin foto'}${v.active ? '' : ', oculto'}</small></span><button class="btn ghost" type="button" data-act="edit-variant" data-id="${v.id}">Editar</button></li>`).join('')}</ul>
+<button class="btn" type="button" data-act="new-variant" data-id="${p.id}">Agregar ${esc(lbl.toLowerCase())}</button></section>`; }).join('')}
+<div class="acts"><button class="btn primary" type="button" data-act="new-product">Agregar producto</button></div>`;
+}
+function catNode(c) {
+  const ks = kids(c.id), at = c.attrs || [];
+  return `<li><div class="node"><span class="pn"><b>${esc(c.name)}</b><small>${plural(prodCount(c.id), 'producto', 'productos')}${at.length ? `. Características: ${at.map(a => esc(a.name)).join(', ')}` : ''}</small></span><button class="btn ghost" type="button" data-act="cat-edit" data-id="${c.id}">Editar</button></div>${ks.length ? `<ul>${ks.map(catNode).join('')}</ul>` : ''}</li>`;
+}
+function aCategorias() {
+  const roots = kids(null);
+  return `${back()}<h1>Categorías</h1><p class="lead">Cada categoría puede tener subcategorías y características, como Talla o Equipo. Las características pasan a sus subcategorías y sirven para filtrar el catálogo.</p>
+<div class="acts"><button class="btn primary" type="button" data-act="cat-new">Nueva categoría</button></div>
+${roots.length ? `<ul class="tree">${roots.map(catNode).join('')}</ul>` : '<p class="empty">Todavía no hay categorías.</p>'}`;
+}
+function attrRow(a) {
+  const key = a ? a.id : 'n' + uid();
+  return `<div class="attr" data-attr="${a ? a.id : ''}" data-key="${key}"><div class="two"><div><label class="lbl" for="an-${key}">Característica</label><input class="field" id="an-${key}" name="an-${key}" value="${esc(a ? a.name : '')}" placeholder="Por ejemplo: Talla"></div><div><label class="lbl" for="ao-${key}">Opciones</label><input class="field" id="ao-${key}" name="ao-${key}" value="${esc(a ? a.options.join(', ') : '')}" placeholder="CH, M, G"></div></div><button class="btn ghost" type="button" data-act="attr-del">Quitar característica</button></div>`;
+}
+function openCategory(c, parent) {
+  const isNew = !c;
+  c = c || {id:'', name:'', parent:parent || null, attrs:[]};
+  const banned = isNew ? [] : subtree(c.id), ks = isNew ? [] : kids(c.id), inherited = c.parent ? attrsFor(c.parent) : [];
+  const deletable = !isNew && !ks.length && !S.products.some(p => p.cat === c.id);
+  openSheet(isNew ? 'Nueva categoría' : `Editar ${esc(c.name)}`, `<form data-form="catform" class="col" data-id="${c.id}" autocomplete="off">
+<label class="lbl" for="cf-n">Nombre</label><input class="field" id="cf-n" name="name" value="${esc(c.name)}" placeholder="Por ejemplo: Jerseys de fútbol">
+<label class="lbl" for="cf-p">Dentro de</label><select class="field" id="cf-p" name="parent"><option value="">Ninguna, es categoría principal</option>${S.categories.filter(x => !banned.includes(x.id)).map(x => `<option value="${x.id}"${x.id === c.parent ? ' selected' : ''}>${esc(catPath(x.id))}</option>`).join('')}</select>
+<h3 class="h3">Subcategorías</h3>
+${ks.length ? `<div class="subs">${ks.map(k => `<input class="field" name="sub-${k.id}" value="${esc(k.name)}" aria-label="Nombre de la subcategoría ${esc(k.name)}">`).join('')}</div>` : ''}
+<label class="lbl" for="cf-new">${ks.length ? 'Agregar más subcategorías' : 'Agregar subcategorías'}, una por renglón (opcional)</label><textarea class="field" id="cf-new" name="newsubs" rows="3" placeholder="Por ejemplo:&#10;Selecciones&#10;Clubes"></textarea>
+<h3 class="h3">Características</h3><p class="hint">Sirven para filtrar el catálogo, por ejemplo Talla con las opciones CH, M, G.${inherited.length ? ` También usa las de arriba: ${inherited.map(a => esc(a.name)).join(', ')}.` : ''}</p>
+<div id="cf-attrs">${(c.attrs || []).map(attrRow).join('')}</div>
+<button class="btn" type="button" data-act="attr-add">Agregar característica</button>
+<p class="err" id="cf-err" role="alert"></p>
+<button class="btn primary wide" type="submit">${isNew ? 'Crear categoría' : 'Guardar cambios'}</button>
+${isNew ? '' : deletable ? `<button class="btn danger wide gap" type="button" data-act="cat-del" data-id="${c.id}">Borrar categoría</button>` : '<p class="hint">Para borrarla, primero mueve sus productos y subcategorías.</p>'}
+</form>`);
+}
+function pickHTML() {
+  const L = view.pick.levels; let html = '';
+  for (let i = 0; i < 5; i++) {
+    if (i > 0 && !L[i - 1]) break;
+    const prev = i > 0 ? L[i - 1] : null, cur = L[i] || '';
+    const opts = prev === '__new' ? [] : kids(prev);
+    const prevName = i === 0 ? '' : prev === '__new' ? (view.pick.names[i - 1] || 'la nueva') : (Cat(prev) || {}).name;
+    const kind = i === 0 ? 'categoría' : 'subcategoría';
+    html += `<label class="lbl" for="pk-${i}">${i === 0 ? 'Categoría' : `Subcategoría de ${esc(prevName)}`}</label><select class="field" id="pk-${i}" data-chg="pick" data-i="${i}"><option value="">${i === 0 ? 'Elige una categoría' : 'Ninguna'}</option>${opts.map(c => `<option value="${c.id}"${c.id === cur ? ' selected' : ''}>${esc(c.name)}</option>`).join('')}<option value="__new"${cur === '__new' ? ' selected' : ''}>＋ Nueva ${kind}…</option></select>${cur === '__new' ? `<input class="field newcat" id="pkn-${i}" data-live="pickname" data-i="${i}" value="${esc(view.pick.names[i] || '')}" placeholder="Nombre de la nueva ${kind}" aria-label="Nombre de la nueva ${kind}">` : ''}`;
+    if (!cur) break;
+  }
+  return html;
+}
+function pickedAttrs() { const ids = view.pick.levels.filter(x => x && x !== '__new'); return ids.length ? attrsFor(ids[ids.length - 1]) : []; }
+function attrHTML() {
+  const at = pickedAttrs();
+  return at.length ? `<h3 class="h3">Características</h3>${at.map(a => { const cur = view.pick.vals[a.id] || '', opts = [...a.options]; if (cur && !opts.includes(cur)) opts.push(cur); return `<label class="lbl" for="at-${a.id}">${esc(a.name)}</label><select class="field" id="at-${a.id}" name="attr-${a.id}" data-chg="pick-attr" data-a="${a.id}"><option value="">Sin especificar</option>${opts.map(o => `<option${o === cur ? ' selected' : ''}>${esc(o)}</option>`).join('')}<option value="__other">＋ Otro valor…</option></select><input class="field newcat" id="ato-${a.id}" name="attrnew-${a.id}" placeholder="Escribe el nuevo valor" aria-label="Nuevo valor de ${esc(a.name)}" hidden>`; }).join('')}` : '';
+}
+function syncPick() {
+  if (!view.pick) return;
+  document.querySelectorAll('#catpick .newcat').forEach(el => { view.pick.names[el.dataset.i] = el.value; });
+  document.querySelectorAll('#attrbox select[data-a]').forEach(el => { const a = el.dataset.a; if (el.value === '__other') { const t = $('#ato-' + a); if (t && t.value.trim()) view.pick.vals[a] = t.value.trim(); } else view.pick.vals[a] = el.value; });
+}
+function openProduct(p) {
+  const isNew = !p;
+  p = p || {id:'', name:'', desc:'', capacity:'', price:360, cost:200, cat:'', active:true, variantLabel:'Color', attrs:{}};
+  view.pick = {levels:p.cat ? chain(p.cat).map(c => c.id) : [], names:{}, vals:{...(p.attrs || {})}};
+  openSheet(isNew ? 'Nuevo producto' : `Editar ${esc(p.name)}`, `<form data-form="product" class="col" data-id="${p.id}" autocomplete="off">
+<label class="lbl" for="pr-n">Nombre</label><input class="field" id="pr-n" name="name" value="${esc(p.name)}" placeholder="Por ejemplo: FreeSip Sway">
+<h3 class="h3">Dónde va en el catálogo</h3>
+<div id="catpick">${pickHTML()}</div>
+<div id="attrbox">${attrHTML()}</div>
+<div id="xattrs"></div><button class="btn ghost gap" type="button" data-act="pick-newattr">Agregar característica nueva</button>
+<p class="hint">Una característica nueva se guarda en la categoría principal, lista para los siguientes productos.</p>
+<h3 class="h3">Precio y detalles</h3>
+<div class="two"><div><label class="lbl" for="pr-p">Precio al público</label><input class="field" id="pr-p" name="price" type="number" inputmode="numeric" min="1" step="1" value="${p.price}"></div><div><label class="lbl" for="pr-k">Costo de mayoreo</label><input class="field" id="pr-k" name="cost" type="number" inputmode="numeric" min="0" step="1" value="${p.cost}"></div></div>
+<label class="lbl" for="pr-vl">¿Qué cambia entre una pieza y otra?</label><input class="field" id="pr-vl" name="variantLabel" list="vl-list" value="${esc(vlabel(p))}"><datalist id="vl-list"><option value="Color"></option><option value="Talla"></option><option value="Modelo"></option><option value="Diseño"></option></datalist><p class="hint">Color para los termos; Talla para jerseys o camisas.</p>
+<label class="lbl" for="pr-cap">Detalle corto (opcional)</label><input class="field" id="pr-cap" name="capacity" value="${esc(p.capacity)}" placeholder="Por ejemplo: 32 oz (946 ml)">
+<label class="lbl" for="pr-d">Descripción</label><textarea class="field" id="pr-d" name="desc" rows="4">${esc(p.desc)}</textarea>
+<label class="switch"><input type="checkbox" name="active"${p.active ? ' checked' : ''}><span>Se muestra en la tienda</span></label>
+<p class="err" id="pr-err" role="alert"></p><button class="btn primary wide" type="submit">${isNew ? 'Crear producto' : 'Guardar cambios'}</button></form>`);
+}
+function openVariantEdit(v, pid) {
+  const isNew = !v;
+  v = v || {id:'', product:pid, color:'', hex:'#7fb3d5', hex2:'#7fb3d5', photo:null, active:true};
+  const p = P(v.product), lbl = vlabel(p);
+  view.pendingPhoto = v.photo;
+  openSheet(isNew ? `Agregar a ${esc(p ? p.name : 'producto')}` : `Editar ${esc(v.color)}`, `<form data-form="variant" class="col" data-id="${v.id}" data-product="${v.product}">
+<div class="vprev" id="vprev" style="${cvars(v)}">${visual(v)}</div>
+<label class="lbl" for="va-n">${esc(lbl)}</label><input class="field" id="va-n" name="color" value="${esc(v.color)}" placeholder="${lbl === 'Talla' ? 'Por ejemplo: M' : 'Por ejemplo: Azul y blanco'}">
+<div class="two"><div><label class="lbl" for="va-h">Tono principal</label><input class="field color" id="va-h" name="hex" type="color" value="${hexOk(v.hex)}" data-chg="va-hex"></div><div><label class="lbl" for="va-h2">Tono secundario</label><input class="field color" id="va-h2" name="hex2" type="color" value="${hexOk(v.hex2 || v.hex)}" data-chg="va-hex"></div></div><p class="hint">Se usan para la bolita de color en el catálogo, el carrito y el panel.</p>
+<label class="lbl" for="va-f">Foto</label><input class="field" id="va-f" type="file" accept="image/*" data-chg="va-photo">
+<p class="hint">Se reduce sola para que cargue rápido en el celular.</p>
+${v.photo ? '<button class="btn ghost" type="button" data-act="va-photo-clear">Quitar foto</button>' : ''}
+${isNew ? '<label class="lbl" for="va-q">Piezas que tienes ahora</label><input class="field" id="va-q" name="qty" type="number" inputmode="numeric" min="0" step="1" value="0">' : ''}
+<label class="switch"><input type="checkbox" name="active"${v.active ? ' checked' : ''}><span>Se muestra en la tienda</span></label>
+<p class="err" id="va-err" role="alert"></p><button class="btn primary wide" type="submit">${isNew ? 'Agregar' : 'Guardar cambios'}</button></form>`);
+}
+const paidQty = vid => S.orders.filter(o => o.status === 'confirmado' && owed(o) === 0).reduce((a, o) => a + qtyIn(o, vid), 0);
+function aInventario() {
+  const all = S.variants.slice().sort(byOrder), moves = S.moves.slice().sort((a, b) => b.at - a.at);
+  const tot = f => all.reduce((a, v) => a + f(v.id), 0);
+  const head = S.products.every(p => vlabel(p) === 'Color') ? 'Color' : 'Variante';
+  const rows = S.products.map(p => { const vs = all.filter(v => v.product === p.id); return vs.length ? `<tr class="grp"><th colspan="6" scope="colgroup">${esc(p.name)}</th></tr>` + vs.map(v => `<tr><td><span class="cn">${sw(v)}${esc(v.color)}</span></td><td class="n" data-l="Total">${received(v.id)}</td><td class="n" data-l="Entregados">${handed(v.id)}</td><td class="n" data-l="Pagados">${paidQty(v.id)}</td><td class="n" data-l="Disponibles"><b>${avail(v.id)}</b></td><td class="n" data-l="En mano">${inHand(v.id)}</td></tr>`).join('') : ''; }).join('');
+  return `${back()}<h1>Inventario</h1><p class="lead">Entregados y Pagados van por separado porque a veces entregas antes de cobrar. Una pieza cuenta como pagada cuando su pedido ya está pagado completo.</p>
+<div class="acts"><button class="btn primary" type="button" data-act="inv-in">Registrar entrada</button><button class="btn" type="button" data-act="inv-adj">Hacer ajuste</button></div>
+<div class="scroll"><table class="inv"><thead><tr><th>${head}</th><th class="n">Total</th><th class="n">Entregados</th><th class="n">Pagados</th><th class="n">Disponibles</th><th class="n">En mano</th></tr></thead><tbody>${rows}</tbody>
+<tfoot><tr><td>Todo junto</td><td class="n" data-l="Total">${tot(received)}</td><td class="n" data-l="Entregados">${tot(handed)}</td><td class="n" data-l="Pagados">${tot(paidQty)}</td><td class="n" data-l="Disponibles">${tot(avail)}</td><td class="n" data-l="En mano">${tot(inHand)}</td></tr></tfoot></table></div>
+<p class="hint">Total incluye entradas y ajustes. Disponibles es lo que todavía se puede apartar. En mano es lo que aún no entregas.</p>
+<details class="hist"><summary>Movimientos (${moves.length})</summary><ul class="mv">${moves.map(m => { const v = V(m.variant); return `<li><span>${tDay(m.at)}</span><span>${v ? esc(label(v)) : 'Variante borrada'}</span><b class="${m.qty < 0 ? 'neg' : ''}">${m.qty > 0 ? '+' : ''}${m.qty}</b><span class="muted">${esc(m.reason)}</span></li>`; }).join('')}</ul></details>`;
+}
+function openEntrada(pid) {
+  const p = P(pid) || S.products[0]; if (!p) return toast('Primero agrega un producto.');
+  const vs = S.variants.filter(v => v.product === p.id).sort(byOrder), lbl = vlabel(p);
+  openSheet('Registrar entrada', `<form data-form="entrada" class="col">
+${S.products.length > 1 ? `<label class="lbl" for="in-p">Producto</label><select class="field" id="in-p" name="product" data-chg="in-prod">${S.products.map(x => `<option value="${x.id}"${x.id === p.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select>` : `<input type="hidden" name="product" value="${p.id}">`}
+<fieldset class="fs"><legend class="lbl">${esc(pluralize(lbl))} que llegaron</legend>
+<label class="check all"><input type="checkbox" id="in-all" data-chg="in-all"><span>Seleccionar todos</span></label>
+<div class="checks">${vs.map(v => `<label class="check"><input type="checkbox" name="v" value="${v.id}" data-chg="in-calc">${sw(v)}<span class="pn"><b>${esc(v.color)}</b><small>Tienes ${received(v.id)} en total, ${Math.max(0, avail(v.id))} disponibles</small></span></label>`).join('')}</div></fieldset>
+<label class="lbl" for="in-q">Piezas por cada ${esc(lbl.toLowerCase())}</label><input class="field" id="in-q" name="qty" type="number" inputmode="numeric" min="1" step="1" value="1" data-chg="in-calc" data-live>
+<label class="lbl" for="in-r">Motivo</label><select class="field" id="in-r" name="reason">${['Renovación de inventario','Inventario inicial','Devolución de cliente','Corrección de conteo','Otro'].map(r => `<option>${r}</option>`).join('')}</select>
+<label class="lbl" for="in-n">Nota (opcional)</label><input class="field" id="in-n" name="note" placeholder="Por ejemplo: pedido de mayoreo de diciembre">
+<p class="note" id="in-sum">Marca uno o varios para sumarles la misma cantidad.</p>
+<p class="err" id="in-err" role="alert"></p><button class="btn primary wide" type="submit">Guardar entrada</button></form>`);
+}
+function aCodigos() {
+  return `${back()}<h1>Códigos</h1><p class="lead">Cada código vale para los productos que elijas, con su propio precio. El cliente lo escribe dentro del producto, debajo del precio.</p>
+<div class="acts"><button class="btn primary" type="button" data-act="code-new">Nuevo código</button></div>
+<ul class="codes">${S.codes.map(k => { const u = codeUses(k), e = codeEnd(k), exp = e && now() > e, rs = (k.rules || []).filter(r => P(r.product)); return `<li><div class="oh"><span class="folio">${esc(k.code)}</span>${exp ? '<span class="tag bad">Vencido</span>' : ''}</div>
+<ul class="rules">${rs.map(r => { const p = P(r.product); return `<li><span>${esc(p.name)}</span><span><s>${money(p.price)}</s> <b>${money(Math.min(r.price, p.price))}</b></span></li>`; }).join('') || '<li class="muted">No aplica a ningún producto todavía.</li>'}</ul>
+<p class="muted">${k.endsAt ? `${exp ? 'Venció' : 'Vence'} el ${tDay(e)}` : 'Sin fecha de fin'}. ${k.maxUses != null ? `${u} de ${k.maxUses} usos` : `${plural(u, 'uso', 'usos')}, sin límite`}.</p>
+<div class="acts"><label class="switch"><input type="checkbox" data-chg="code-active" data-id="${k.id}"${k.active ? ' checked' : ''}><span>${k.active ? 'Activo' : 'Pausado'}</span></label><button class="btn" type="button" data-act="code-edit" data-id="${k.id}">Editar</button>${u === 0 ? `<button class="btn ghost" type="button" data-act="code-del" data-id="${k.id}">Borrar</button>` : ''}</div></li>`; }).join('') || '<li class="empty">Todavía no hay códigos.</li>'}</ul>`;
+}
+function openCode(k) {
+  const isNew = !k;
+  k = k || {id:'', code:'', active:true, endsAt:null, maxUses:null, rules:[]};
+  const rule = pid => (k.rules || []).find(r => r.product === pid);
+  const used = [...new Set(S.products.map(p => p.cat))].filter(Boolean);
+  const cats = S.categories.filter(c => used.some(u => inCat(u, c.id)));
+  openSheet(isNew ? 'Nuevo código' : `Editar ${esc(k.code)}`, `<form data-form="code" class="col" data-id="${k.id}" autocomplete="off">
+<label class="lbl" for="co-c">Código</label><input class="field" id="co-c" name="code" value="${esc(k.code)}" placeholder="Por ejemplo: AMIGAS" autocapitalize="characters">
+<h3 class="h3">¿Para qué productos?</h3><p class="hint">Marca cada producto y escribe su precio con este código.</p>
+${S.products.length > 4 ? `<div class="two"><div><label class="lbl" for="co-cat">Categoría</label><select class="field" id="co-cat" data-chg="code-filter"><option value="">Todas</option>${cats.map(c => `<option value="${c.id}">${esc(catPath(c.id))}</option>`).join('')}</select></div><div><label class="lbl" for="co-q">Buscar</label><input class="field" id="co-q" type="search" data-live data-chg="code-filter" placeholder="Nombre del producto"></div></div>` : ''}
+<div class="checks" id="co-prods">${S.products.map(p => { const r = rule(p.id); return `<div class="cprod" data-name="${esc(p.name.toLowerCase())}" data-cats="${esc(chain(p.cat).map(c => c.id).join(' '))}"><label class="check"><input type="checkbox" name="cp" value="${p.id}" data-chg="code-prod"${r ? ' checked' : ''}><span class="pn"><b>${esc(p.name)}</b><small>${esc(catPath(p.cat) || 'Sin categoría')}. Precio normal ${money(p.price)}</small></span></label><input class="field cprice" name="cprice-${p.id}" type="number" inputmode="numeric" min="1" step="1" value="${r ? r.price : ''}" placeholder="Precio" aria-label="Precio de ${esc(p.name)} con este código"${r ? '' : ' disabled'}></div>`; }).join('')}</div>
+<p class="hint" id="co-none" hidden>Ningún producto coincide con el filtro.</p>
+<label class="switch"><input type="checkbox" name="noend"${k.endsAt ? '' : ' checked'} data-chg="co-noend"><span>Sin fecha de fin</span></label>
+<div id="co-endbox"${k.endsAt ? '' : ' hidden'}><label class="lbl" for="co-e">Último día</label><input class="field" id="co-e" name="end" type="date" value="${esc(k.endsAt || '')}"></div>
+<label class="switch"><input type="checkbox" name="nolimit"${k.maxUses != null ? '' : ' checked'} data-chg="co-nolimit"><span>Sin límite de usos</span></label>
+<div id="co-maxbox"${k.maxUses != null ? '' : ' hidden'}><label class="lbl" for="co-m">Usos máximos</label><input class="field" id="co-m" name="max" type="number" inputmode="numeric" min="1" step="1" value="${k.maxUses != null ? k.maxUses : 10}"></div>
+<p class="err" id="co-err" role="alert"></p><button class="btn primary wide" type="submit">${isNew ? 'Crear código' : 'Guardar cambios'}</button></form>`);
+}
+function aPagina() {
+  const s = S.settings;
+  return `${back()}<h1>Editar página</h1><form data-form="settings" class="col">
+<label class="lbl" for="st-n">Nombre de la tienda</label><input class="field" id="st-n" name="name" value="${esc(s.name)}">
+<label class="lbl" for="st-t">Frase debajo del nombre</label><textarea class="field" id="st-t" name="tagline" rows="2">${esc(s.tagline)}</textarea>
+<label class="lbl" for="st-w">WhatsApp de la tienda, a 10 dígitos</label><input class="field" id="st-w" name="whatsapp" inputmode="tel" value="${esc(s.whatsapp)}" placeholder="Aquí llegan los pedidos">
+${s.whatsapp ? '' : '<p class="note warn">Sin número, el botón de WhatsApp le pide al cliente elegir a quién mandar su pedido.</p>'}
+<h2 class="h2">Datos para transferir</h2><p class="hint">El cliente los ve solo después de apartar.</p>
+<label class="lbl" for="st-b">Banco</label><input class="field" id="st-b" name="bank" value="${esc(s.bank)}">
+<label class="lbl" for="st-h">Titular</label><input class="field" id="st-h" name="holder" value="${esc(s.holder)}">
+<label class="lbl" for="st-c">CLABE o número de cuenta</label><input class="field" id="st-c" name="clabe" inputmode="numeric" value="${esc(s.clabe)}">
+<h2 class="h2">Reglas de apartado</h2>
+<div class="two"><div><label class="lbl" for="st-hh">Horas que dura un apartado</label><input class="field" id="st-hh" name="holdHours" type="number" inputmode="numeric" min="1" max="72" step="1" value="${s.holdHours}"></div><div><label class="lbl" for="st-mp">Máximo de piezas por apartado</label><input class="field" id="st-mp" name="maxPieces" type="number" inputmode="numeric" min="1" max="50" step="1" value="${s.maxPieces}"></div></div>
+<p class="err" id="st-err" role="alert"></p><button class="btn primary wide" type="submit">Guardar cambios</button></form>`;
+}
+function renderAdmin() {
+  if (!session) {
+    app.innerHTML = `<main class="narrow login"><h1>${esc(S.settings.name || 'Cori Store')}</h1><p class="lead">Panel de administración</p><form data-form="login" class="col"><label class="lbl" for="em">Correo</label><input class="field" id="em" name="email" type="email" autocomplete="username" inputmode="email"><label class="lbl" for="pw">Contraseña</label><input class="field" id="pw" name="pw" type="password" autocomplete="current-password"><p class="err" id="lg-err" role="alert"></p><button class="btn primary wide" type="submit">Entrar</button></form><p><a href="#">Volver a la tienda</a></p></main>`;
+    return;
+  }
+  if (S.mode !== 'admin' || !S.loaded) return boot('admin', async () => {
+    const me = await rpc('admin_me');
+    if (!me || !me.admin) { await signOut(); throw new Error('Esta cuenta no tiene acceso al panel. Pide que la den de alta como administradora.'); }
+    await loadAdmin();
+  });
+  const tab = S.tab || 'inicio', navTab = ['productos','categorias','inventario','codigos','pagina'].includes(tab) ? 'mas' : tab, bells = reviewList().length;
+  const body = {inicio:aInicio, pedidos:aPedidos, vender:aVender, cobrar:aCobrar, mas:aMas, productos:aProductos, categorias:aCategorias, inventario:aInventario, codigos:aCodigos, pagina:aPagina}[tab] || aInicio;
+  app.innerHTML = `<header class="top"><div class="wrap"><a class="brand" href="#admin" data-act="tab" data-tab="inicio">${esc(S.settings.name)}<small>Panel</small></a><div class="tools"><button class="bell${bells ? ' on' : ''}" type="button" data-act="bell" aria-label="${bells ? plural(bells, 'pago por revisar', 'pagos por revisar') : 'Sin pagos por revisar'}">${ico.bell}${bells ? `<b>${bells}</b>` : ''}</button><a class="btn ghost" href="#">Ver tienda</a></div></div></header>
+<main class="adm">${body()}</main>
+<nav class="nav" aria-label="Secciones">${[['inicio','Inicio'],['pedidos','Pedidos'],['vender','Vender'],['cobrar','Por cobrar'],['mas','Más']].map(([t, l]) => `<button type="button" data-act="tab" data-tab="${t}"${navTab === t ? ' aria-current="page"' : ''}>${ico[t]}<span>${l}</span></button>`).join('')}</nav>`;
+}
+
+/* ---------- Enrutador ---------- */
+const loadingHTML = () => `<main class="narrow boot"><p class="lead">Cargando…</p></main>`;
+function boot(mode, loader) {
+  if (view.loading === mode) return;
+  view.loading = mode; S.loaded = false;
+  app.innerHTML = loadingHTML();
+  loader().then(() => { view.loading = null; render(); },
+    e => { view.loading = null; app.innerHTML = `<main class="narrow"><h1 class="folio-h">No se pudo cargar</h1><p class="lead">${esc(e.message)}</p><button class="btn primary" type="button" data-act="retry">Intentar otra vez</button> <a class="btn ghost" href="#">Ir a la tienda</a></main>`; });
+}
+function render() {
+  if (!configured) {
+    const why = secretKey ? 'En <b>config.js</b> está la clave <b>secreta</b>. Quítala ya, ponla nueva en Supabase (API Keys) y usa la clave <b>publishable</b>, que empieza con sb_publishable_.'
+      : window.CORI_CONFIG_ERROR ? 'El archivo <b>config.js</b> tiene un error de escritura. Revisa que la URL y la clave estén entre comillas rectas (\' \') y que no se haya borrado ninguna coma.'
+      : 'Abre el archivo <b>config.js</b>, pega la URL de tu proyecto y tu clave publishable, y vuelve a subir la carpeta a Netlify.';
+    app.innerHTML = `<main class="narrow"><h1 class="folio-h">${secretKey ? 'Clave equivocada' : 'Falta conectar Supabase'}</h1><p class="lead">${why}</p></main>`; return;
+  }
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (h === 'admin') return renderAdmin();
+  if (h.startsWith('pedido/')) return renderOrder(h.slice(7));
+  if (S.mode !== 'shop' || !S.loaded) return boot('shop', loadShop);
+  renderShop();
+}
+
+/* ---------- Acciones ---------- */
+function openPay(o) {
+  const ow = owed(o);
+  openSheet(`Pago de ${esc(o.folio)}`, `<p>Total ${money(total(o))}. Pagado ${money(paidOf(o))}. <b>Falta ${money(ow)}.</b></p><form data-form="pay" class="col" data-id="${o.id}"><label class="lbl" for="pay-amt">Monto recibido</label><input class="field" id="pay-amt" name="amount" type="number" inputmode="numeric" min="1" max="${ow}" step="1" value="${ow}"><fieldset class="fs"><legend class="lbl">¿Cómo pagó?</legend><div class="seg"><label><input type="radio" name="method" value="transferencia" checked><span>Transferencia</span></label><label><input type="radio" name="method" value="efectivo"><span>Efectivo</span></label></div></fieldset><p class="err" id="pay-err" role="alert"></p><button class="btn primary wide" type="submit">Guardar pago</button></form>`);
+}
+// Llama al servidor, recarga los datos del panel y avisa.
+async function act(fn, p, msg) {
+  const r = await rpc(fn, p);
+  await loadAdmin();
+  closeSheet(); render();
+  if (msg) toast(typeof msg === 'function' ? msg(r) : msg);
+  return r;
+}
+const A = {
+  'close-sheet': () => closeSheet(),
+  'retry': () => render(),
+  'reload': async () => { await loadAdmin(); render(); toast('Datos actualizados'); },
+  'cat': el => { view.cat = el.dataset.id || null; view.filters = {}; render(); },
+  'flt': el => { const a = el.dataset.a; if (el.dataset.v === undefined) delete view.filters[a]; else view.filters[a] = el.dataset.v; render(); },
+  'flt-clear': () => { view.filters = {}; view.q = ''; render(); },
+  'open-product': el => openProductView(el.dataset.id),
+  'open-variant': el => openVariant(el.dataset.id),
+  'dq': el => {
+    const o = $('#dq'), max = +o.dataset.max;
+    let q = +o.dataset.q + +el.dataset.d;
+    if (q > max) { if (S.settings.maxPieces - cartCount() <= max) toast('Si desea más piezas, comuníquese por WhatsApp.'); q = max; }
+    q = Math.max(1, q); o.dataset.q = q; o.textContent = q;
+  },
+  'add': el => { if (addToCart(el.dataset.id, +$('#dq').dataset.q)) closeSheet(); },
+  'open-cart': () => openCart(),
+  'cart': el => {
+    const id = el.dataset.id, d = +el.dataset.d, q = (S.cart[id] || 0) + d;
+    if (d > 0 && cartCount() + 1 > S.settings.maxPieces) { toast('Si desea más piezas, comuníquese por WhatsApp.'); return; }
+    if (d > 0 && q > avail(id)) { toast('Ya no hay más piezas de ese color.'); return; }
+    if (q <= 0) delete S.cart[id]; else S.cart[id] = q;
+    save(); render(); openCart();
+  },
+  'promo-clear': el => { delete S.promos[el.dataset.p]; save(); render(); openVariant(el.dataset.v); toast('Código quitado'); },
+  'wa-sent': () => {
+    const o = view.order; if (!o) return;
+    try { localStorage.setItem(waKey(o), '1'); } catch (e) {}
+    setTimeout(render, 300);
+    if (!o.waSent) rpc('shop_order_event', {folio:o.folio, token:o.token, event:'wa'}, true).then(v => { view.order = v; render(); }, () => {});
+  },
+  'transferi': async () => {
+    const o = view.order; if (!o) return;
+    if (!o.waSent) await rpc('shop_order_event', {folio:o.folio, token:o.token, event:'wa'});
+    view.order = await rpc('shop_order_event', {folio:o.folio, token:o.token, event:'transfer'}); render();
+  },
+  'copy': el => { const ok = () => toast('Copiado'), no = () => toast('No se pudo copiar. Mantén presionado el número para copiarlo.'); try { navigator.clipboard.writeText(el.dataset.text).then(ok, no); } catch (e) { no(); } },
+  'tab': (el, e) => { e.preventDefault(); S.tab = el.dataset.tab; save(); render(); window.scrollTo(0, 0); },
+  'bell': () => { S.tab = 'pedidos'; save(); render(); window.scrollTo(0, 0); },
+  'logout': async () => { await signOut(); S.mode = ''; S.loaded = false; render(); toast('Saliste del panel'); },
+  'pf': el => { view.pf = el.dataset.f; render(); },
+  'o-confirm': el => act('admin_order', {id:el.dataset.id, action:'confirm'}, r => `${r.folio} quedó definitivo`),
+  'o-confirm-pay': el => act('admin_order', {id:el.dataset.id, action:'confirm_paid'}, r => `${r.folio}: pago registrado`),
+  'o-extend': el => { const o = byId(el.dataset.id); if (!o || o.status !== 'temporal') return; openSheet(`Extender ${esc(o.folio)}`, `<p>Ahora vence a las ${tTime(o.expiresAt)}</p><div class="acts">${[2, 4, 24].map(h => `<button class="btn" type="button" data-act="o-ext" data-id="${o.id}" data-h="${h}">${h} horas más</button>`).join('')}<button class="btn primary" type="button" data-act="o-ext" data-id="${o.id}" data-h="0">Dejar definitivo</button></div><p class="hint">Definitivo: ya no vence y se puede pagar después.</p>`); },
+  'o-ext': el => { const h = +el.dataset.h; return act('admin_order', h ? {id:el.dataset.id, action:'extend', hours:h} : {id:el.dataset.id, action:'confirm'}, r => h ? `${r.folio}: ${h} horas más` : `${r.folio} quedó definitivo`); },
+  'o-pay': el => { const o = byId(el.dataset.id); if (o) openPay(o); },
+  'o-deliver': el => { const o = byId(el.dataset.id), was = !!(o && o.delivered); return act('admin_order', {id:el.dataset.id, action:was ? 'undeliver' : 'deliver'}, r => was ? `${r.folio} marcado sin entregar` : `${r.folio} entregado${r.closed ? ' y cerrado' : ''}`); },
+  'o-cancel': el => { const o = byId(el.dataset.id); if (!o) return; openSheet(`Cancelar ${esc(o.folio)}`, `<p>Las piezas regresan al inventario.${paidOf(o) > 0 ? ` Ya había pagado ${money(paidOf(o))}; acuerda la devolución con el cliente.` : ''}</p><div class="acts"><button class="btn danger" type="button" data-act="o-cancel-yes" data-id="${o.id}">Sí, cancelar</button><button class="btn" type="button" data-act="close-sheet">No</button></div>`); },
+  'o-cancel-yes': el => act('admin_order', {id:el.dataset.id, action:'cancel'}, r => `${r.folio} cancelado. Las piezas regresaron al inventario.`),
+  'o-reactivate': el => act('admin_order', {id:el.dataset.id, action:'reactivate'}, r => `${r.folio} reactivado como definitivo`),
+  'sale': el => {
+    const s = view.sale, id = el.dataset.id, q = Math.max(0, (s.items[id] || 0) + +el.dataset.d);
+    if (q > avail(id)) return toast('No hay más piezas disponibles de ese color.');
+    s.items[id] = q; $('#sq-' + id).textContent = q; $('#s-total').textContent = money(saleTotal());
+    const plus = el.parentNode.lastElementChild; plus.disabled = q >= avail(id);
+  },
+  'edit-product': el => openProduct(P(el.dataset.id)),
+  'new-product': () => openProduct(null),
+  'edit-variant': el => openVariantEdit(V(el.dataset.id)),
+  'new-variant': el => openVariantEdit(null, el.dataset.id),
+  'va-photo-clear': el => { view.pendingPhoto = null; $('#vprev').innerHTML = visual({hex:$('#va-h').value, hex2:$('#va-h2').value}); el.remove(); },
+  'cat-new': () => openCategory(null),
+  'cat-edit': el => openCategory(Cat(el.dataset.id)),
+  'cat-del': el => act('admin_delete_category', {id:el.dataset.id}, r => `Categoría ${r.name} borrada`),
+  'attr-add': () => { $('#cf-attrs').insertAdjacentHTML('beforeend', attrRow(null)); const rows = document.querySelectorAll('#cf-attrs .attr'); rows[rows.length - 1].querySelector('input').focus(); },
+  'attr-del': el => el.closest('.attr').remove(),
+  'pick-newattr': () => { const k = uid(); $('#xattrs').insertAdjacentHTML('beforeend', `<div class="two xattr"><div><label class="lbl" for="xn-${k}">Característica nueva</label><input class="field" id="xn-${k}" name="xn" placeholder="Por ejemplo: Equipo"></div><div><label class="lbl" for="xv-${k}">Valor</label><input class="field" id="xv-${k}" name="xv" placeholder="Por ejemplo: México"></div></div>`); $('#xn-' + k).focus(); },
+  'inv-in': () => openEntrada(),
+  'inv-adj': () => openSheet('Hacer ajuste', `<form data-form="ajuste" class="col"><label class="lbl" for="aj-v">Variante</label><select class="field" id="aj-v" name="variant">${varOptions()}</select><fieldset class="fs"><legend class="lbl">Tipo</legend><div class="seg"><label><input type="radio" name="dir" value="-1" checked><span>Quitar piezas</span></label><label><input type="radio" name="dir" value="1"><span>Agregar piezas</span></label></div></fieldset><label class="lbl" for="aj-q">Cuántas</label><input class="field" id="aj-q" name="qty" type="number" inputmode="numeric" min="1" step="1" value="1"><label class="lbl" for="aj-m">Motivo</label><select class="field" id="aj-m" name="reason">${['Pieza dañada','Regalo','Uso personal','Corrección de conteo','Otro'].map(r => `<option>${r}</option>`).join('')}</select><p class="err" id="aj-err" role="alert"></p><button class="btn primary wide" type="submit">Guardar ajuste</button></form>`),
+  'code-new': () => openCode(null),
+  'code-edit': el => openCode(S.codes.find(k => k.id === el.dataset.id)),
+  'code-del': el => act('admin_delete_code', {id:el.dataset.id}, r => `Código ${r.code} borrado`)
+};
+
+/* ---------- Formularios ---------- */
+const fail = (id, msg) => { const e = $('#' + id); if (e) e.textContent = msg; };
+const F = {
+  promo: async (f, fd) => {
+    const pid = f.dataset.p, code = String(fd.get('code') || '').trim();
+    if (!code) return fail('promo-err', 'Escribe tu código.');
+    const r = await rpc('shop_check_code', {code, product:pid});
+    if (!r) return fail('promo-err', 'Ese código no es válido para este producto, está pausado o ya venció.');
+    S.promos[pid] = {code:r.code, price:r.price}; save(); render(); openVariant(f.dataset.v); toast(`Código aplicado: ${money(r.price)} por pieza`);
+  },
+  checkout: async (f, fd) => {
+    const name = String(fd.get('name') || '').trim(), ph = digits(fd.get('phone'));
+    if (!name) return fail('ck-err', 'Escribe tu nombre.');
+    if (ph.length !== 10) return fail('ck-err', 'Escribe tu WhatsApp a 10 dígitos, sin +52.');
+    const items = cartItems();
+    if (!items.length) return fail('ck-err', 'Tu apartado está vacío.');
+    if (cartCount() > S.settings.maxPieces) return fail('ck-err', `Puedes apartar hasta ${S.settings.maxPieces} piezas. Si desea más piezas, comuníquese por WhatsApp.`);
+    const codes = {};
+    Object.entries(S.promos).forEach(([pid, r]) => { if (r && r.code) codes[pid] = r.code; });
+    let r;
+    try {
+      r = await rpc('shop_reserve', {items:items.map(([variant, qty]) => ({variant, qty})), codes, name, phone:ph, delivery:String(fd.get('delivery') || 'persona'), notes:String(fd.get('notes') || '').trim()});
+    } catch (e) { loadShop().then(() => { render(); }, () => {}); throw e; }
+    S.cart = {}; S.promos = {}; view.draft = {name:'', phone:'', delivery:'persona', notes:''}; save();
+    S.loaded = false; closeSheet(); view.order = null; location.hash = `pedido/${r.folio}/${r.token}`;
+  },
+  login: async (f, fd) => {
+    const email = String(fd.get('email') || '').trim(), pw = String(fd.get('pw') || '');
+    if (!email || !pw) return fail('lg-err', 'Escribe tu correo y tu contraseña.');
+    await signIn(email, pw);
+    S.mode = ''; S.loaded = false; S.tab = 'inicio'; save(); render();
+  },
+  pay: async (f, fd) => {
+    const o = byId(f.dataset.id); if (!o) return closeSheet();
+    const amt = Math.round(+fd.get('amount')), ow = owed(o);
+    if (!(amt > 0)) return fail('pay-err', 'Escribe un monto mayor a $0.');
+    if (amt > ow) return fail('pay-err', `El monto es mayor a lo que falta (${money(ow)}).`);
+    await act('admin_pay', {id:o.id, amount:amt, method:String(fd.get('method'))}, r => r.owed === 0 ? `${r.folio} quedó pagado` : `Abono de ${money(amt)} registrado. Falta ${money(r.owed)}.`);
+  },
+  sale: async (f, fd) => {
+    const s = view.sale, items = Object.entries(s.items).filter(([, q]) => q > 0);
+    if (!items.length) return fail('s-err', 'Elige al menos un color.');
+    const name = String(fd.get('name') || '').trim(); if (!name) return fail('s-err', 'Escribe el nombre del cliente.');
+    const ph = digits(fd.get('phone')); if (ph && ph.length !== 10) return fail('s-err', 'El WhatsApp debe tener 10 dígitos.');
+    for (const [id, q] of items) if (q > avail(id)) return fail('s-err', `Solo quedan ${Math.max(0, avail(id))} de ${V(id).color}.`);
+    const tot = saleTotal(), pay = String(fd.get('pay') || 'no');
+    let amt = 0;
+    if (pay === 'part') { amt = Math.round(+fd.get('amount')); if (!(amt > 0 && amt < tot)) return fail('s-err', `El abono debe ser mayor a $0 y menor a ${money(tot)}.`); }
+    const r = await rpc('admin_sale', {name, phone:ph, pay, amount:amt, method:String(fd.get('method') || 'efectivo'), delivered:!!fd.get('delivered'), notes:String(fd.get('notes') || '').trim(),
+      items:items.map(([id, q]) => ({variant:id, qty:q, price:salePrice(P(V(id).product))}))});
+    view.sale = null; S.tab = 'pedidos'; view.pf = 'abiertos'; save();
+    await loadAdmin(); render(); window.scrollTo(0, 0);
+    toast(r.closed ? `Venta ${r.folio} guardada y cerrada` : `Venta ${r.folio} guardada`);
+  },
+  product: async (f, fd) => {
+    syncPick();
+    const name = String(fd.get('name') || '').trim(), price = Math.round(+fd.get('price')), cost = Math.round(+fd.get('cost') || 0);
+    if (!name) return fail('pr-err', 'Escribe el nombre del producto.');
+    if (!(price > 0)) return fail('pr-err', 'El precio debe ser mayor a $0.');
+    const L = view.pick.levels.filter(Boolean);
+    if (!L.length) return fail('pr-err', 'Elige o crea una categoría.');
+    if (L.some((x, i) => x === '__new' && !String(view.pick.names[i] || '').trim())) return fail('pr-err', 'Escribe el nombre de la categoría nueva.');
+    const path = L.map((x, i) => x === '__new' ? {name:String(view.pick.names[i]).trim()} : {id:x});
+    const attrs = {}, newOptions = [];
+    pickedAttrs().forEach(a => {
+      let v = String(fd.get('attr-' + a.id) || '');
+      if (v === '__other') { v = String(fd.get('attrnew-' + a.id) || '').trim(); if (v) newOptions.push({attr:a.id, value:v}); }
+      if (v) attrs[a.id] = v;
+    });
+    const xv = fd.getAll('xv'), newAttrs = fd.getAll('xn').map((n, i) => ({name:String(n).trim(), value:String(xv[i] || '').trim()})).filter(x => x.name);
+    const variantLabel = String(fd.get('variantLabel') || '').trim() || 'Color', isNew = !f.dataset.id;
+    await act('admin_save_product', {id:f.dataset.id || '', name, price, cost, path, attrs, newOptions, newAttrs, variantLabel,
+      capacity:String(fd.get('capacity') || '').trim(), desc:String(fd.get('desc') || '').trim(), active:!!fd.get('active')},
+      isNew ? `Producto creado. Ahora agrégale ${pluralize(variantLabel.toLowerCase())}.` : 'Producto guardado');
+    view.pick = null;
+  },
+  variant: async (f, fd) => {
+    const color = String(fd.get('color') || '').trim(); if (!color) return fail('va-err', 'Escribe el nombre.');
+    let photo = view.pendingPhoto || '';
+    if (photo.startsWith('data:')) { fail('va-err', ''); photo = await uploadPhoto(dataUrlBlob(photo)); }
+    await act('admin_save_variant', {id:f.dataset.id || '', product:f.dataset.product, color, hex:hexOk(String(fd.get('hex'))), hex2:hexOk(String(fd.get('hex2') || fd.get('hex'))),
+      photo, active:!!fd.get('active'), qty:Math.round(+fd.get('qty') || 0)}, `${color} guardado`);
+    view.pendingPhoto = null;
+  },
+  catform: async (f, fd) => {
+    const name = String(fd.get('name') || '').trim(); if (!name) return fail('cf-err', 'Escribe el nombre de la categoría.');
+    const id = f.dataset.id || '', parent = String(fd.get('parent') || '');
+    if (id && parent && subtree(id).includes(parent)) return fail('cf-err', 'Una categoría no puede ir dentro de sí misma.');
+    const attrs = [...f.querySelectorAll('.attr')].map(row => ({id:row.dataset.attr || '', name:String(fd.get('an-' + row.dataset.key) || '').trim(),
+      options:String(fd.get('ao-' + row.dataset.key) || '').split(/[,\n]/).map(x => x.trim()).filter(Boolean)})).filter(a => a.name);
+    const subNames = {};
+    if (id) kids(id).forEach(k => { const v = String(fd.get('sub-' + k.id) || '').trim(); if (v && v !== k.name) subNames[k.id] = v; });
+    const newSubs = String(fd.get('newsubs') || '').split('\n').map(x => x.trim()).filter(Boolean);
+    await act('admin_save_category', {id, name, parent, attrs, subNames, newSubs}, `Categoría ${name} guardada`);
+  },
+  entrada: async (f, fd) => {
+    const ids = fd.getAll('v').map(String).filter(V), q = Math.round(+fd.get('qty'));
+    if (!ids.length) return fail('in-err', 'Marca al menos uno.');
+    if (!(q > 0)) return fail('in-err', 'Escribe cuántas piezas llegaron de cada uno.');
+    const note = String(fd.get('note') || '').trim(), reason = String(fd.get('reason') || 'Renovación de inventario') + (note ? `: ${note}` : '');
+    await act('admin_stock_in', {variants:ids, qty:q, reason}, r => `Entrada guardada: ${plural(r.pieces, 'pieza', 'piezas')} en total`);
+  },
+  ajuste: async (f, fd) => {
+    const n = Math.round(+fd.get('qty')); if (!(n > 0)) return fail('aj-err', 'Escribe cuántas piezas.');
+    const v = V(String(fd.get('variant'))), q = n * +fd.get('dir');
+    if (q < 0 && avail(v.id) + q < 0) return fail('aj-err', `Solo hay ${Math.max(0, avail(v.id))} disponibles de ${v.color}. Si la pieza estaba apartada, cancela primero ese pedido.`);
+    await act('admin_stock_adjust', {variant:v.id, qty:q, reason:String(fd.get('reason'))}, 'Ajuste guardado');
+  },
+  code: async (f, fd) => {
+    const code = String(fd.get('code') || '').trim().toUpperCase(), id = f.dataset.id || '';
+    if (!/^[A-Z0-9-]{3,20}$/.test(code)) return fail('co-err', 'Usa de 3 a 20 letras o números, sin espacios ni acentos.');
+    if (S.codes.some(k => k.code === code && k.id !== id)) return fail('co-err', 'Ya existe un código con ese nombre.');
+    const rules = [];
+    for (const pid of fd.getAll('cp').map(String)) {
+      const p = P(pid), price = Math.round(+fd.get('cprice-' + pid));
+      if (!p) continue;
+      if (!(price > 0)) return fail('co-err', `Escribe el precio con código de ${p.name}.`);
+      if (price > p.price) return fail('co-err', `El precio con código de ${p.name} no puede ser mayor a su precio normal (${money(p.price)}).`);
+      rules.push({product:pid, price});
+    }
+    if (!rules.length) return fail('co-err', 'Marca al menos un producto.');
+    const endsAt = fd.get('noend') ? '' : String(fd.get('end') || '');
+    if (!fd.get('noend') && !endsAt) return fail('co-err', 'Elige el último día o marca "Sin fecha de fin".');
+    const maxUses = fd.get('nolimit') ? '' : String(Math.round(+fd.get('max')));
+    if (maxUses !== '' && !(+maxUses > 0)) return fail('co-err', 'Los usos máximos deben ser 1 o más.');
+    await act('admin_save_code', {id, code, endsAt, maxUses, rules}, id ? `Código ${code} guardado` : `Código ${code} creado`);
+  },
+  settings: async (f, fd) => {
+    const w = digits(fd.get('whatsapp')), hh = Math.round(+fd.get('holdHours')), mp = Math.round(+fd.get('maxPieces')), name = String(fd.get('name') || '').trim();
+    if (!name) return fail('st-err', 'Escribe el nombre de la tienda.');
+    if (w && w.length !== 10) return fail('st-err', 'El WhatsApp debe tener 10 dígitos.');
+    if (!(hh >= 1 && hh <= 72)) return fail('st-err', 'Las horas del apartado van de 1 a 72.');
+    if (!(mp >= 1 && mp <= 50)) return fail('st-err', 'El máximo de piezas va de 1 a 50.');
+    await act('admin_save_settings', {name, tagline:String(fd.get('tagline') || '').trim(), whatsapp:w, bank:String(fd.get('bank') || '').trim(),
+      holder:String(fd.get('holder') || '').trim(), clabe:String(fd.get('clabe') || '').trim(), holdHours:String(hh), maxPieces:String(mp)}, 'Cambios guardados');
+    window.scrollTo(0, 0);
+  }
+};
+function shrink(file) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => { const im = new Image(); im.onload = () => { const s = Math.min(1, 900 / Math.max(im.width, im.height)), cv = document.createElement('canvas'); cv.width = Math.round(im.width * s); cv.height = Math.round(im.height * s); const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(im, 0, 0, cv.width, cv.height); res(cv.toDataURL('image/jpeg', .8)); }; im.onerror = rej; im.src = r.result; };
+    r.onerror = rej; r.readAsDataURL(file);
+  });
+}
+const CH = {
+  'sale-mode': el => { view.sale.mode = el.value; $('#s-total').textContent = money(saleTotal()); },
+  'sale-pay': el => { view.sale.pay = el.value; $('#s-paybox').hidden = el.value === 'no'; $('#s-abono').hidden = el.value !== 'part'; },
+  'code-active': el => act('admin_code_active', {id:el.dataset.id, active:el.checked}, el.checked ? 'Código activado' : 'Código pausado'),
+  'co-noend': el => { $('#co-endbox').hidden = el.checked; },
+  'code-prod': el => { const box = el.closest('.cprod').querySelector('.cprice'); box.disabled = !el.checked; if (el.checked && !box.value) box.focus(); },
+  'code-filter': () => {
+    const cat = $('#co-cat') ? $('#co-cat').value : '', q = $('#co-q') ? $('#co-q').value.trim().toLowerCase() : ''; let shown = 0;
+    document.querySelectorAll('#co-prods .cprod').forEach(r => { const ok = (!cat || r.dataset.cats.split(' ').includes(cat)) && (!q || r.dataset.name.includes(q)); r.hidden = !ok; if (ok) shown++; });
+    $('#co-none').hidden = shown > 0;
+  },
+  'co-nolimit': el => { $('#co-maxbox').hidden = el.checked; },
+  'va-hex': el => { if (!view.pendingPhoto) $('#vprev').innerHTML = visual({hex:$('#va-h').value, hex2:$('#va-h2').value}); },
+  'pick': el => {
+    syncPick();
+    const i = +el.dataset.i; view.pick.levels = view.pick.levels.slice(0, i); if (el.value) view.pick.levels[i] = el.value;
+    Object.keys(view.pick.names).forEach(k => { if (+k > i || (+k === i && el.value !== '__new')) delete view.pick.names[k]; });
+    $('#catpick').innerHTML = pickHTML(); $('#attrbox').innerHTML = attrHTML();
+    const nw = $('#pkn-' + i); if (nw) nw.focus(); else { const nx = $('#pk-' + (i + 1)); if (nx) nx.focus(); }
+  },
+  'pick-attr': el => { const t = $('#ato-' + el.dataset.a); if (t) { t.hidden = el.value !== '__other'; if (!t.hidden) t.focus(); } },
+  'in-prod': el => openEntrada(el.value),
+  'in-all': el => { document.querySelectorAll('.checks input[name=v]').forEach(c => { c.checked = el.checked; }); CH['in-calc'](); },
+  'in-calc': () => {
+    const boxes = [...document.querySelectorAll('.checks input[name=v]')], n = boxes.filter(c => c.checked).length, q = Math.max(0, Math.round(+$('#in-q').value || 0));
+    const all = $('#in-all'); if (all) { all.checked = n === boxes.length && n > 0; all.indeterminate = n > 0 && n < boxes.length; }
+    $('#in-sum').textContent = n ? `${n} × ${plural(q, 'pieza', 'piezas')} = ${plural(n * q, 'pieza', 'piezas')} en total` : 'Marca uno o varios para sumarles la misma cantidad.';
+  },
+  'va-photo': el => { const f = el.files && el.files[0]; if (!f) return; shrink(f).then(url => { view.pendingPhoto = url; $('#vprev').innerHTML = `<img src="${esc(url)}" alt="">`; }, () => toast('No se pudo leer esa imagen.')); }
+};
+
+function busyRun(promise, el) {
+  view.busy = true; if (el) el.classList.add('wait');
+  return promise.catch(err => toast(err.message)).finally(() => { view.busy = false; if (el) el.classList.remove('wait'); });
+}
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el || !A[el.dataset.act]) return;
+  if (view.busy && el.dataset.act !== 'close-sheet') { if (el.tagName !== 'A') e.preventDefault(); return; }
+  let r;
+  try { r = A[el.dataset.act](el, e); } catch (err) { toast(err.message); return; }
+  if (r && r.then) busyRun(r, el);
+});
+document.addEventListener('submit', async e => {
+  const f = e.target.closest('form[data-form]'); if (!f) return;
+  e.preventDefault();
+  if (view.busy) return;
+  const btn = f.querySelector('[type=submit]');
+  view.busy = true; if (btn) btn.classList.add('wait');
+  try { await F[f.dataset.form](f, new FormData(f)); }
+  catch (err) { const box = f.querySelector('p.err'); if (box && document.contains(box)) box.textContent = err.message; else toast(err.message); }
+  finally { view.busy = false; if (btn) btn.classList.remove('wait'); }
+});
+const draftIn = e => { const k = e.target.dataset && e.target.dataset.draft; if (k) view.draft[k] = e.target.value; };
+document.addEventListener('input', e => {
+  draftIn(e);
+  const t = e.target, lv = t.dataset ? t.dataset.live : undefined;
+  if (lv === 'q') { view.q = t.value; render(); const q = $('#q'); if (q) { q.focus(); try { q.setSelectionRange(q.value.length, q.value.length); } catch (err) {} } }
+  else if (lv === 'pickname') { if (view.pick) view.pick.names[t.dataset.i] = t.value; }
+  else if (lv !== undefined && t.dataset.chg && CH[t.dataset.chg]) CH[t.dataset.chg](t, e);
+});
+document.addEventListener('change', e => { draftIn(e); const el = e.target.closest('[data-chg]'); if (!el || !CH[el.dataset.chg]) return; const r = CH[el.dataset.chg](el, e); if (r && r.then) busyRun(r.catch(err => { render(); throw err; })); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheetOpen()) closeSheet(); });
+window.addEventListener('hashchange', () => { if (sheetOpen()) closeSheet(); render(); window.scrollTo(0, 0); });
+// Actualiza disponibilidad y pedidos cada 45 segundos sin interrumpir lo que estés haciendo.
+setInterval(async () => {
+  if (!configured || sheetOpen() || view.busy || view.loading) return;
+  const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return;
+  const h = decodeURIComponent(location.hash.slice(1));
+  try {
+    if (h === 'admin') { if (!session || S.mode !== 'admin' || !S.loaded || !['inicio', 'pedidos', 'cobrar'].includes(S.tab)) return; await loadAdmin(); }
+    else if (h.startsWith('pedido/')) { const o = view.order; if (!o) return; view.order = await rpc('shop_order', {folio:o.folio, token:o.token}); }
+    else { if (S.mode !== 'shop' || !S.loaded) return; await loadShop(); }
+    if (!sheetOpen() && !view.busy) render();
+  } catch (e) {}
+}, 45000);
+render();
+}
+</script>
+</body>
+</html>
